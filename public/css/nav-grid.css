@@ -1,0 +1,136 @@
+.bottom-nav.employee-bottom,
+.bottom-nav.admin-bottom {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.mobile-logout-form {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .topbar > div:first-child {
+        min-width: 0;
+    }
+
+    .topbar > div:first-child .eyebrow,
+    .topbar > div:first-child h1 {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .topbar-actions {
+        flex: 0 0 auto;
+        gap: 8px;
+        margin-left: 12px;
+    }
+
+    .mobile-logout-form {
+        display: block;
+    }
+
+    .mobile-logout-form button {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        padding: 0;
+        border: 1px solid #f1d6d2;
+        border-radius: 12px;
+        background: #fff1ef;
+        color: #ad4035;
+        cursor: pointer;
+    }
+
+    .mobile-logout-form button b {
+        font-size: 21px;
+        line-height: 1;
+    }
+
+    .mobile-logout-form button span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    .bottom-nav {
+        height: calc(76px + env(safe-area-inset-bottom));
+        padding: 0 max(6px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px, env(safe-area-inset-left));
+        overflow: visible;
+    }
+
+    .bottom-nav a {
+        position: relative;
+        min-width: 0;
+        height: 76px;
+        padding: 10px 2px 6px;
+        align-content: center;
+        justify-items: center;
+    }
+
+    .bottom-nav a span {
+        max-width: 100%;
+        overflow: hidden;
+        font-size: 9px;
+        line-height: 1.15;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .bottom-nav.employee-bottom .capture {
+        z-index: 2;
+    }
+
+    .bottom-nav.employee-bottom .capture b {
+        position: absolute;
+        top: -27px;
+        left: 50%;
+        display: grid;
+        width: 62px;
+        height: 62px;
+        margin: 0;
+        place-items: center;
+        transform: translateX(-50%);
+        border: 6px solid var(--bg);
+        border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 8px 18px rgba(15, 118, 110, .22);
+        color: #fff;
+        font-size: 22px;
+    }
+
+    .bottom-nav.employee-bottom .capture span {
+        margin-top: 34px;
+    }
+}
+
+@media (max-width: 420px) {
+    .topbar {
+        padding-right: 14px;
+        padding-left: 14px;
+    }
+
+    .top-profile .avatar,
+    .mobile-logout-form button {
+        width: 39px;
+        height: 39px;
+    }
+
+    .bottom-nav a span,
+    .bottom-nav.admin-bottom span {
+        font-size: 8px;
+    }
+
+    .bottom-nav.admin-bottom b {
+        font-size: 18px;
+    }
+}

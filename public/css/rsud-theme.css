@@ -1,0 +1,200 @@
+/* Identitas aplikasi internal RSUD Embung Fatimah. */
+:root {
+    --ink: #24343b;
+    --muted: #66757d;
+    --line: #dce2e5;
+    --bg: #f3f5f6;
+    --green: #076b80;
+    --green2: #087b90;
+    --mint: #edf5f7;
+    --shadow: none;
+    --rsud-orange: #d97925;
+}
+html { font-family: "Segoe UI", Arial, sans-serif; }
+.rsud-app { background: var(--bg); font-size: 13px; }
+.rsud-app .app-shell { grid-template-columns: 244px minmax(0, 1fr); }
+.rsud-app .sidebar {
+    width: 244px;
+    padding: 24px 18px 16px;
+    border-right: 1px solid #d6dfe3;
+    border-top: 4px solid var(--green);
+    background: #fff;
+}
+.rsud-app .sidebar-head { min-height: 122px; border-bottom: 1px solid var(--line); }
+.rsud-app .sidebar .brand { display: grid; gap: 12px; }
+.rsud-app .sidebar .company-brand-mark {
+    width: 182px;
+    height: 54px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.rsud-app .brand-copy { font-size: 14px; font-weight: 600; }
+.rsud-app .sidebar .brand small { max-width: 200px; font-size: 10px; font-weight: 400; letter-spacing: 0; }
+.rsud-app .sidebar-toggle { top: 80px; right: -34px; border-radius: 4px; box-shadow: none; width: 30px; height: 30px; }
+.rsud-app .nav { margin-top: 15px; }
+.rsud-app .nav-group-title { color: #73828b; font-size: 10px; letter-spacing: .65px; font-weight: 600; }
+.rsud-app .nav a { min-height: 36px; padding: 9px 10px; gap: 11px; border-radius: 4px; font-size: 12px; font-weight: 400; color: #425761; }
+.rsud-app .nav a.active { background: #eaf2f5; color: #075e74; font-weight: 600; box-shadow: inset 3px 0 var(--green); }
+.rsud-app .nav a:hover { background: #f0f4f6; color: #075e74; }
+.rsud-app .nav a svg { width: 17px; height: 17px; }
+.rsud-app .nav .nav-primary-action { border: 0; background: #eaf2f5; color: var(--green); box-shadow: none; }
+.rsud-app .sidebar-user { border-radius: 0; border: 0; border-top: 1px solid var(--line); padding: 15px 0 0; background: #fff; }
+.rsud-app .sidebar-user strong { font-size: 12px; font-weight: 600; }
+.rsud-app .sidebar-user small { font-size: 10px; }
+.rsud-app .avatar, .rsud-app .employee-mini-avatar { border-radius: 4px; background: #eaf0f3; color: #40616f; }
+.rsud-app .topbar { min-height: 86px; height: auto; padding: 20px 32px; background: #fff; border-bottom: 1px solid var(--line); }
+.rsud-app .topbar .eyebrow { font-size: 10px; letter-spacing: .45px; font-weight: 600; color: #617883; }
+.rsud-app .topbar h1 { margin-top: 6px; font-size: 23px; font-weight: 600; letter-spacing: -.4px; }
+.rsud-app .topbar-actions { gap: 22px; }
+.rsud-header-date { font-size: 12px; color: var(--muted); }
+.rsud-app .content { max-width: 1500px; padding: 28px 32px 40px; }
+.rsud-page-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin: 0 32px; padding: 14px 0 20px; border-top: 1px solid var(--line); color: #75858c; font-size: 10px; }
+.rsud-app .panel, .rsud-app .today-card, .rsud-app .camera-panel, .rsud-app .verify-panel { border-radius: 6px; box-shadow: none; border-color: var(--line); }
+.rsud-app .panel { padding: 23px 24px; }
+.rsud-app .eyebrow { font-size: 10px; font-weight: 600; letter-spacing: .8px; color: #607782; }
+.rsud-app .panel-head h3, .rsud-app .card-title h3 { font-size: 17px; font-weight: 600; }
+.rsud-app .btn { border-radius: 4px; padding: 10px 16px; font-size: 12px; font-weight: 600; min-height: 36px; box-shadow: none; }
+.rsud-app .btn.primary:hover { background: #05576a; }
+.rsud-app .btn.secondary { border: 1px solid #d6dfe3; background: #f5f7f8; }
+.rsud-app input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), .rsud-app textarea, .rsud-app select { border-radius: 4px; font-family: inherit; font-size: 13px; }
+.rsud-app input:focus-visible, .rsud-app textarea:focus-visible, .rsud-app select:focus-visible { outline: 2px solid #a8cad4; outline-offset: 1px; }
+.rsud-app .badge { border-radius: 3px; font-size: 10px; font-weight: 500; }
+.rsud-app .report-table th { font-size: 10px; font-weight: 600; letter-spacing: .3px; background: #f5f7f8; color: #5f737d; }
+.rsud-app .report-table td { padding-top: 14px; padding-bottom: 14px; font-size: 12px; border-bottom-color: #e8edef; }
+.rsud-app .report-table td strong { font-weight: 600; font-size: 12px; }
+.rsud-app .report-table td small { font-size: 10px; }
+.rsud-app .report-table tbody tr:hover { background: #f8fafb; }
+.rsud-app .table-action { font-size: 11px; font-weight: 600; }
+.rsud-app .face-ready, .rsud-app .face-missing, .rsud-app .face-pending { font-size: 10px; }
+.rsud-app .employee-search { margin: 20px 0; }
+.rsud-app .admin-welcome { padding: 0 0 22px; border-radius: 0; border-bottom: 1px solid #d6dfe3; background: transparent; color: var(--ink); box-shadow: none; }
+.rsud-app .admin-welcome .pill { padding: 0; background: none; color: var(--green); font-weight: 600; letter-spacing: 1px; }
+.rsud-app .admin-welcome h2 { font-size: 22px; font-weight: 600; margin: 10px 0 7px; }
+.rsud-app .admin-welcome p { color: var(--muted); font-size: 12px; }
+.rsud-app .admin-date { border-left: 2px solid var(--rsud-orange); padding-left: 20px; }
+.rsud-app .admin-date strong { font-family: Consolas, monospace; font-size: 28px; font-weight: 400; letter-spacing: -1px; }
+.rsud-app .admin-date span { font-size: 11px; color: var(--muted); }
+.rsud-app .admin-stat-grid { gap: 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: white; }
+.rsud-app .admin-stat-grid article { display: block; padding: 19px 22px; border: 0; border-right: 1px solid #e5eaed; border-bottom: 1px solid #e5eaed; border-radius: 0; }
+.rsud-app .admin-stat-grid article:nth-child(3n) { border-right: 0; }
+.rsud-app .admin-stat-grid article:nth-child(n+4) { border-bottom: 0; }
+.rsud-app .admin-stat-grid article > i { display: none; }
+.rsud-app .admin-stat-grid span { font-size: 12px; color: #526973; }
+.rsud-app .admin-stat-grid strong { font-size: 30px; line-height: 1.25; font-weight: 600; font-variant-numeric: tabular-nums; margin: 7px 0 3px; }
+.rsud-app .admin-stat-grid small { font-size: 10px; }
+.rsud-app .notification-strip { border-radius: 4px; box-shadow: none; }
+.rsud-app .notification-strip a { border-radius: 4px; background: #fff; border-color: var(--line); }
+.rsud-app .notification-strip i { background: none; color: #71848e; border-radius: 0; }
+.rsud-app .bar.present { background: #14768b; border-radius: 2px 2px 0 0; }
+.rsud-app .bar.late { background: #d89540; border-radius: 2px 2px 0 0; }
+.rsud-app .department-list b { background: #5290a0; border-radius: 0; }
+.rsud-app .department-list i { border-radius: 0; height: 4px; }
+.rsud-app .department-list span, .rsud-app .department-list strong { font-size: 12px; }
+.rsud-app .chart-legend { font-size: 11px; }
+.rsud-app .company-profile-layout { max-width: 1080px; gap: 18px; }
+.rsud-app .company-profile-head { grid-template-columns: 1fr auto; padding-bottom: 20px; }
+.rsud-app .company-profile-head > .company-mark { display: none; }
+.rsud-app .company-profile-head h3 { font-size: 19px; font-weight: 600; }
+.rsud-app .company-profile-head p { font-size: 12px; }
+.rsud-app .company-status { border-radius: 3px; background: #edf3f5; color: #52717f; font-weight: 500; font-size: 10px; }
+.rsud-app .company-logo-field { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: #fff; padding: 0 0 22px; grid-template-columns: 180px 1fr; }
+.rsud-app .company-logo-preview { width: 172px; height: 76px; padding: 8px; border-radius: 4px; box-shadow: none; background: #fff; }
+.rsud-app .company-settings-form label { font-size: 12px; font-weight: 600; }
+.rsud-app .company-settings-form small, .rsud-app .company-logo-field p { font-size: 11px; line-height: 1.6; }
+.rsud-app .company-logo-picker { border-radius: 4px; }
+.rsud-app .attendance-settings { background: #f7f9fa; border-radius: 4px; padding: 22px; }
+.rsud-app .attendance-settings-head { margin-bottom: 20px; }
+.rsud-app .attendance-settings-head h3 { font-weight: 600; font-size: 17px; }
+.rsud-app .attendance-settings-head p { font-size: 11px; }
+.rsud-app .company-settings-form .verification-option { border: 0; border-top: 1px solid #dde5e8; border-radius: 0; background: transparent; padding: 18px 0 2px; }
+.rsud-app .verification-option + .verification-option { margin-top: 17px; }
+.rsud-app .verification-option strong { font-weight: 600; font-size: 13px; }
+.rsud-app .company-form-actions > span { font-size: 11px; }
+.rsud-app .company-security-panel { display: grid; grid-template-columns: 1fr 1.6fr; align-items: start; gap: 32px; background: #f8fafb; border-left: 3px solid #8aa8b4; }
+.rsud-app .company-security-panel h3 { font-size: 15px; font-weight: 600; }
+.rsud-app .company-security-panel p { font-size: 12px; }
+.rsud-settings-notes { display: grid; gap: 16px; margin: 0; }
+.rsud-settings-notes dt { font-size: 12px; font-weight: 600; }
+.rsud-settings-notes dd { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.rsud-app .welcome-card, .rsud-app .profile-card { background: #086b80; border-radius: 6px; box-shadow: none; }
+.rsud-app .welcome-card::after { display: none; }
+.rsud-app .stats-grid article { border-radius: 5px; box-shadow: none; }
+.rsud-app .bottom-nav { box-shadow: none; border-top: 1px solid var(--line); }
+.rsud-app .bottom-nav svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.rsud-app .bottom-nav a.active { color: var(--green); }
+.rsud-app .bottom-nav .capture b { background: var(--green); box-shadow: none; }
+.rsud-app .report-filter { border-radius: 4px; background: #f4f7f8; }
+.rsud-app .report-filter label, .rsud-app .register-form label { font-size: 12px; font-weight: 600; }
+.rsud-app .report-stats article { border-radius: 5px; }
+.sidebar-collapsed .rsud-app .app-shell { grid-template-columns: 82px minmax(0, 1fr); }
+.sidebar-collapsed .rsud-app .sidebar { width: 82px; padding-left: 13px; padding-right: 13px; }
+.sidebar-collapsed .rsud-app .sidebar-head { min-height: 122px; }
+.sidebar-collapsed .rsud-app .sidebar .company-brand-mark { width: 48px; height: 54px; }
+.rsud-login { font-family: "Segoe UI", Arial, sans-serif; background: white; }
+.rsud-login .login-visual { background: #075d73; padding: 45px 5%; border-top: 5px solid #df8b37; }
+.rsud-login .login-visual::before, .rsud-login .login-visual::after, .rsud-login .visual-orb { display: none; }
+.rsud-login .institution-logo-shell { width: 190px; height: 64px; border-radius: 3px; box-shadow: none; padding: 8px 10px; }
+.rsud-login .institution-brand-light { display: block; }
+.rsud-login .institution-brand-light .institution-brand-copy { display: none; }
+.rsud-login .visual-copy { margin: 55px 0; }
+.rsud-login .visual-copy .pill { padding: 0; background: none; border: 0; color: #c5dce4; font-size: 11px; font-weight: 500; letter-spacing: 1.4px; }
+.rsud-login .visual-copy h1 { font-size: clamp(44px, 4.5vw, 66px); line-height: 1.1; letter-spacing: -2px; font-weight: 500; margin: 24px 0; }
+.rsud-login .visual-copy p { font-size: 18px; color: #fff; line-height: 1.5; max-width: 400px; }
+.rsud-login-rule { width: 46px; height: 3px; background: #e79a47; margin: 26px 0; }
+.rsud-login .visual-copy small { display: block; max-width: 350px; font-size: 14px; line-height: 1.8; color: #c7dce4; }
+.rsud-login-caption { border-top: 1px solid #ffffff30; padding-top: 22px; color: #c7dce4; }
+.rsud-login-caption > span { font-size: 10px; letter-spacing: 1.6px; }
+.rsud-login-caption p { font-size: 12px; line-height: 1.7; }
+.rsud-login .login-form-wrap { padding: 48px; background: #fff; }
+.rsud-login .login-form-wrap::before { display: none; }
+.rsud-login .login-card { max-width: 400px; }
+.rsud-login .login-card h2 { font-size: 32px; font-weight: 600; }
+.rsud-login .login-card > p { font-size: 13px; color: var(--muted); line-height: 1.7; }
+.rsud-login .login-card form > label { font-size: 12px; font-weight: 600; }
+.rsud-login .login-input input { border-radius: 4px; font-size: 14px; }
+.rsud-login .login-submit { border-radius: 4px; background: var(--green); box-shadow: none; font-weight: 600; }
+.rsud-login .registration-choice > a { border-radius: 4px; background: #f8fafb; }
+.rsud-login .registration-choice > a > span { border-radius: 3px; background: #e9f1f4; color: var(--green); }
+.rsud-login .login-options > a { color: var(--green); font-size: 11px; }
+.rsud-login .registration-choice small { font-size: 10px; }
+.rsud-login .rsud-login-help { font-size: 11px; line-height: 1.6; color: var(--muted); margin: 20px 0 0; }
+.rsud-login .login-footer nav { font-size: 10px; }
+.rsud-login .login-footer > small { font-size: 9px; line-height: 1.6; }
+@media (max-width: 1100px) {
+    .rsud-header-date { display: none; }
+    .rsud-app .admin-stat-grid article:nth-child(n) { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .rsud-app .admin-stat-grid article:nth-child(2n) { border-right: 0; }
+    .rsud-app .admin-stat-grid article:nth-last-child(-n+2) { border-bottom: 0; }
+}
+@media (max-width: 900px) {
+    .rsud-app .app-shell, .sidebar-collapsed .rsud-app .app-shell { display: block; }
+    .rsud-app .sidebar, .sidebar-collapsed .rsud-app .sidebar { display: none; }
+    .rsud-app .company-security-panel { grid-template-columns: 1fr; gap: 18px; }
+}
+@media (max-width: 650px) {
+    .rsud-app .topbar { padding: 18px 18px; min-height: 82px; }
+    .rsud-app .topbar h1 { font-size: 20px; }
+    .rsud-app .topbar .eyebrow { font-size: 9px; }
+    .rsud-app .content { padding: 20px 14px 28px; }
+    .rsud-app .panel { padding: 18px 16px; }
+    .rsud-app .admin-welcome h2 { font-size: 18px; }
+    .rsud-app .admin-date { padding-left: 12px; }
+    .rsud-app .admin-date strong { font-size: 23px; }
+    .rsud-app .admin-stat-grid article { padding: 15px; }
+    .rsud-app .admin-stat-grid article:last-child { grid-column: auto; }
+    .rsud-app .admin-stat-grid strong { font-size: 27px; }
+    .rsud-app .company-profile-head { grid-template-columns: 1fr; gap: 12px; }
+    .rsud-app .company-status { justify-self: start; }
+    .rsud-app .company-logo-field { grid-template-columns: 1fr; }
+    .rsud-app .attendance-settings { padding: 17px 14px; }
+    .rsud-app .company-form-actions { align-items: stretch; }
+    .rsud-page-footer { margin: 0 18px; padding-bottom: 95px; }
+    .rsud-page-footer > span:last-child { display: none; }
+    .rsud-login .login-form-wrap { padding: 30px 24px; border-top: 4px solid var(--green); }
+    .rsud-login .login-card h2 { font-size: 28px; }
+    .rsud-login .login-form-brand { gap: 14px; }
+    .rsud-login .login-form-brand .institution-logo-shell { width: 148px; height: 52px; padding: 5px; }
+}

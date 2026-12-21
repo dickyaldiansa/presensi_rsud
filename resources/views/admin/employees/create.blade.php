@@ -1,0 +1,20 @@
+@extends('layouts.app')
+@section('title', 'Tambah Pegawai')
+@section('heading', 'Tambah pegawai')
+@section('content')
+<section class="panel employee-form-panel">
+    <div class="panel-head"><div><span class="eyebrow">DATA PEGAWAI BARU</span><h3>Registrasi oleh administrator</h3></div><a href="{{ route('admin.employees.index') }}">← Kembali</a></div>
+    @if($errors->any())<div class="alert error">{{ $errors->first() }}</div>@endif
+    <form method="post" action="{{ route('admin.employees.store') }}" class="register-form">@csrf
+        <label>Nama lengkap<input name="name" value="{{ old('name') }}" required></label><label>NIK / ID Pegawai<input name="employee_id" value="{{ old('employee_id') }}" required></label>
+        <label>Email<input type="email" name="email" value="{{ old('email') }}" required></label><label>Jabatan<input name="position" value="{{ old('position') }}" required></label>
+        <label>Kategori tenaga<select class="category-select" name="employee_category_id" required><option value="">Pilih kategori</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(old('employee_category_id')==$category->id)>{{ $category->name }}</option>@endforeach</select></label>
+        <label class="span-2">Departemen<input name="department" value="{{ old('department') }}" required></label>
+        <label>Lokasi kerja<select name="office_id" required><option value="">Pilih lokasi</option>@foreach($offices as $office)<option value="{{ $office->id }}" @selected(old('office_id')==$office->id)>{{ $office->name }}</option>@endforeach</select></label>
+        <label>Shift<select class="shift-select" name="shift_id" required><option value="">Pilih kategori dahulu</option>@foreach($shifts as $shift)<option data-category="{{ $shift->employee_category_id }}" value="{{ $shift->id }}" @selected(old('shift_id')==$shift->id)>{{ $shift->name }} ({{ substr($shift->start_time,0,5) }}–{{ substr($shift->end_time,0,5) }})</option>@endforeach</select></label>
+        <label>Kata sandi awal<input type="password" name="password" required></label><label>Konfirmasi kata sandi<input type="password" name="password_confirmation" required></label>
+        <div class="span-2 edit-actions"><a class="btn secondary" href="{{ route('admin.employees.index') }}">Batal</a><button class="btn primary" type="submit">Simpan Pegawai</button></div>
+    </form>
+</section>
+@endsection
+@push('scripts')<script src="{{ asset('js/shift-filter.js') }}"></script>@endpush

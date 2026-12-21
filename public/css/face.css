@@ -1,0 +1,9 @@
+.upload-validation {
+    margin: 0 0 12px;
+    color: #71817f;
+    font-size: 10px;
+    text-align: center;
+}
+.upload-validation.valid { color: #08705f; }
+.upload-validation.invalid { color: #a23b31; }
+.retry-location{display:block;margin:-5px 0 12px auto;padding:5px 8px;border:0;background:none;color:#0f766e;font-size:10px;font-weight:750;cursor:pointer}

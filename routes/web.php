@@ -1,0 +1,116 @@
+<?php
+
+use App\Http\Controllers\Admin\AttendanceReportController;
+use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\EmployeeController;
+use App\Http\Controllers\Admin\FacePhotoApprovalController;
+use App\Http\Controllers\Admin\InstitutionController;
+use App\Http\Controllers\Admin\LeaveApprovalController;
+use App\Http\Controllers\Admin\OfficeController;
+use App\Http\Controllers\Admin\PayrollController;
+use App\Http\Controllers\Admin\RegistrationController;
+use App\Http\Controllers\Admin\ShiftController;
+use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DeviceTestController;
+use App\Http\Controllers\EmailVerificationController;
+use App\Http\Controllers\EmployeeRegistrationController;
+use App\Http\Controllers\HistoryController;
+use App\Http\Controllers\LeaveRequestController;
+use App\Http\Controllers\MessageController;
+use App\Http\Controllers\MonthlyAttendanceController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\PayrollSlipController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SecurityController;
+use Illuminate\Support\Facades\Route;
+
+Route::view('/kebijakan-privasi', 'legal', ['title' => 'Kebijakan Privasi', 'type' => 'privacy'])->name('legal.privacy');
+Route::view('/ketentuan-penggunaan', 'legal', ['title' => 'Ketentuan Penggunaan', 'type' => 'terms'])->name('legal.terms');
+Route::get('/verifikasi-email/{id}/{hash}', EmailVerificationController::class)->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/', [AuthController::class, 'create'])->name('login');
+    Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:login')->name('login.store');
+    Route::get('/lupa-kata-sandi', [PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/lupa-kata-sandi', [PasswordResetController::class, 'email'])->middleware('throttle:3,1')->name('password.email');
+    Route::get('/atur-ulang-kata-sandi/{token}', [PasswordResetController::class, 'reset'])->name('password.reset');
+    Route::post('/atur-ulang-kata-sandi', [PasswordResetController::class, 'update'])->middleware('throttle:5,1')->name('password.update');
+    Route::get('/verifikasi-login', [SecurityController::class, 'challenge'])->name('two-factor.challenge');
+    Route::post('/verifikasi-login', [SecurityController::class, 'verify'])->middleware('throttle:5,1')->name('two-factor.verify');
+    Route::get('/registrasi-pegawai', [EmployeeRegistrationController::class, 'create'])->name('employee-register');
+    Route::post('/registrasi-pegawai', [EmployeeRegistrationController::class, 'store'])->middleware('throttle:5,1')->name('employee-register.store');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::middleware('employee')->group(function () {
+        Route::get('/presensi', [AttendanceController::class, 'create'])->name('attendance.create');
+        Route::post('/presensi', [AttendanceController::class, 'store'])->middleware('throttle:10,1')->name('attendance.store');
+        Route::get('/presensi/verifikasi-jaringan', [AttendanceController::class, 'network'])->middleware('throttle:20,1')->name('attendance.network');
+        Route::get('/riwayat', HistoryController::class)->name('attendance.history');
+        Route::get('/riwayat/bulanan', [MonthlyAttendanceController::class, 'show'])->name('attendance.history.month');
+        Route::get('/riwayat/bulanan/excel', [MonthlyAttendanceController::class, 'detailExcel'])->name('attendance.history.excel');
+        Route::get('/riwayat/bulanan/cetak', [MonthlyAttendanceController::class, 'detailPrint'])->name('attendance.history.print');
+        Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profil/foto', [ProfileController::class, 'update'])->name('profile.photo.update');
+        Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->middleware('throttle:5,1')->name('profile.password.update');
+        Route::get('/cuti-izin', [LeaveRequestController::class, 'index'])->name('leave-requests.index');
+        Route::post('/cuti-izin', [LeaveRequestController::class, 'store'])->middleware('throttle:10,1')->name('leave-requests.store');
+        Route::delete('/cuti-izin/{leaveRequest}', [LeaveRequestController::class, 'destroy'])->name('leave-requests.destroy');
+        Route::get('/slip-gaji', [PayrollSlipController::class, 'index'])->name('payroll.index');
+        Route::get('/slip-gaji/{payrollItem}', [PayrollSlipController::class, 'show'])->name('payroll.show');
+    });
+    Route::get('/uji-perangkat', DeviceTestController::class)->name('device-test');
+    Route::get('/pesan', [MessageController::class, 'index'])->name('messages.index');
+    Route::post('/pesan', [MessageController::class, 'store'])->middleware('throttle:20,1')->name('messages.store');
+    Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
+    Route::get('/keamanan-akun', [SecurityController::class, 'index'])->name('security.index');
+    Route::put('/keamanan-akun/kredensial', [SecurityController::class, 'updateCredentials'])->middleware('throttle:5,1')->name('security.credentials.update');
+    Route::put('/keamanan-akun/verifikasi-dua-langkah', [SecurityController::class, 'enableTwoFactor'])->middleware('throttle:5,1')->name('security.two-factor.enable');
+    Route::put('/keamanan-akun/verifikasi-dua-langkah/nonaktifkan', [SecurityController::class, 'disableTwoFactor'])->middleware('throttle:5,1')->name('security.two-factor.disable');
+    Route::delete('/keamanan-akun/sesi/{sessionId}', [SecurityController::class, 'destroySession'])->name('security.sessions.destroy');
+
+    Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/', AdminDashboardController::class)->name('dashboard');
+        Route::get('/laporan-presensi', [AttendanceReportController::class, 'index'])->name('reports.attendance');
+        Route::get('/laporan-presensi/csv', [AttendanceReportController::class, 'csv'])->name('reports.attendance.csv');
+        Route::get('/rekap-presensi', [MonthlyAttendanceController::class, 'index'])->name('reports.monthly.index');
+        Route::get('/rekap-presensi/excel', [MonthlyAttendanceController::class, 'excel'])->name('reports.monthly.excel');
+        Route::get('/rekap-presensi/cetak', [MonthlyAttendanceController::class, 'print'])->name('reports.monthly.print');
+        Route::get('/rekap-presensi/{employee}', [MonthlyAttendanceController::class, 'show'])->name('reports.monthly.show');
+        Route::get('/rekap-presensi/{employee}/excel', [MonthlyAttendanceController::class, 'detailExcel'])->name('reports.monthly.employee.excel');
+        Route::get('/rekap-presensi/{employee}/cetak', [MonthlyAttendanceController::class, 'detailPrint'])->name('reports.monthly.employee.print');
+        Route::get('/pegawai', [EmployeeController::class, 'index'])->name('employees.index');
+        Route::get('/pegawai/tambah', [EmployeeController::class, 'create'])->name('employees.create');
+        Route::post('/pegawai', [EmployeeController::class, 'store'])->name('employees.store');
+        Route::get('/pegawai/{employee}/edit', [EmployeeController::class, 'edit'])->name('employees.edit');
+        Route::put('/pegawai/{employee}', [EmployeeController::class, 'update'])->name('employees.update');
+        Route::put('/foto-wajah/{photoRequest}/setujui', [FacePhotoApprovalController::class, 'approve'])->name('face-photos.approve');
+        Route::put('/foto-wajah/{photoRequest}/tolak', [FacePhotoApprovalController::class, 'reject'])->name('face-photos.reject');
+        Route::get('/cuti-izin', [LeaveApprovalController::class, 'index'])->name('leave-requests.index');
+        Route::put('/cuti-izin/{leaveRequest}/setujui', [LeaveApprovalController::class, 'approve'])->name('leave-requests.approve');
+        Route::put('/cuti-izin/{leaveRequest}/tolak', [LeaveApprovalController::class, 'reject'])->name('leave-requests.reject');
+        Route::get('/pengaturan-shift', [ShiftController::class, 'index'])->name('shifts.index');
+        Route::post('/pengaturan-shift', [ShiftController::class, 'store'])->name('shifts.store');
+        Route::put('/pengaturan-shift', [ShiftController::class, 'update'])->name('shifts.update');
+        Route::delete('/pengaturan-shift/{shift}', [ShiftController::class, 'destroy'])->name('shifts.destroy');
+        Route::get('/pengaturan-lokasi', [OfficeController::class, 'index'])->name('offices.index');
+        Route::post('/pengaturan-lokasi', [OfficeController::class, 'store'])->name('offices.store');
+        Route::put('/pengaturan-lokasi/{office}', [OfficeController::class, 'update'])->name('offices.update');
+        Route::get('/profil-instansi', [InstitutionController::class, 'edit'])->name('institution.edit');
+        Route::put('/profil-instansi', [InstitutionController::class, 'update'])->name('institution.update');
+        Route::get('/pendaftaran-pegawai', [RegistrationController::class, 'index'])->name('registrations.index');
+        Route::put('/pendaftaran-pegawai/{registration}/setujui', [RegistrationController::class, 'approve'])->name('registrations.approve');
+        Route::put('/pendaftaran-pegawai/{registration}/tolak', [RegistrationController::class, 'reject'])->name('registrations.reject');
+        Route::get('/riwayat-aktivitas', AuditLogController::class)->name('audit-logs.index');
+        Route::get('/payroll', [PayrollController::class, 'index'])->name('payroll.index');
+        Route::put('/payroll/profil', [PayrollController::class, 'saveProfiles'])->name('payroll.profiles.update');
+        Route::post('/payroll/periode', [PayrollController::class, 'generate'])->name('payroll.generate');
+        Route::put('/payroll/item/{payrollItem}', [PayrollController::class, 'updateItem'])->name('payroll.items.update');
+        Route::put('/payroll/periode/{payrollPeriod}/finalisasi', [PayrollController::class, 'finalize'])->name('payroll.finalize');
+    });
+    Route::get('/cuti-izin/{leaveRequest}/dokumen', [LeaveRequestController::class, 'download'])->name('leave-requests.document');
+});

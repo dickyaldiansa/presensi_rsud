@@ -1,0 +1,6 @@
+[hidden]{display:none!important}
+.http-camera-fallback{margin:14px 0;padding:17px;border:1.5px dashed #8fbdb5;border-radius:13px;background:#eef8f5;color:#0f766e;display:grid;place-items:center;gap:4px;text-align:center;cursor:pointer}
+.http-camera-fallback input{display:none}
+.http-camera-fallback span{font-size:25px}
+.http-camera-fallback strong{font-size:13px}
+.http-camera-fallback small{color:#71817f;font-size:9px}

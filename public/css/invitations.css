@@ -1,0 +1,116 @@
+.employee-registration-shell{width:min(100%,560px)}
+.employee-register-head{display:grid;grid-template-columns:56px 1fr;align-items:center;gap:16px;margin-bottom:24px}
+.employee-register-head h1,.employee-register-head p{margin:0}
+.employee-register-head p{margin-top:5px;color:#64748b;line-height:1.5}
+.invitation-symbol{display:grid;place-items:center;width:56px;height:56px;border-radius:18px;color:#087f73;background:#dff7f1;font-size:25px;font-weight:800}
+.invitation-code-field input{text-transform:uppercase;letter-spacing:.08em;font-weight:800}
+.invitation-lookup{position:relative}
+.invitation-lookup>span{position:absolute;right:13px;top:50%;transform:translateY(-50%)}
+.invitation-code-field small.valid{color:#087f73}.invitation-code-field small.invalid{color:#a8463d}
+.invitation-company-preview{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:13px;padding:14px 16px;border:1px solid #bfe0d9;border-radius:13px;background:#f1faf7}
+.invitation-company-preview[hidden]{display:none}
+.invitation-company-preview>span{display:grid;place-items:center;width:48px;height:48px;overflow:hidden;border-radius:13px;color:#fff;background:#0f766e;font-size:18px;font-weight:900}
+.invitation-company-preview>span img{width:100%;height:100%;object-fit:cover}
+.invitation-company-preview small,.invitation-company-preview strong,.invitation-company-preview p{display:block;margin:0}
+.invitation-company-preview small{color:#71817f;font-size:8px;letter-spacing:.7px}.invitation-company-preview strong{margin-top:3px;font-size:13px}.invitation-company-preview p{margin-top:3px;color:#71817f;font-size:9px}
+.invitation-company-preview>b{padding:6px 9px;border-radius:999px;color:#087f73;background:#d9f2ec;font-size:9px}
+.registration-notice{margin:4px 0 20px;padding:13px 15px;border:1px solid #cbe6df;border-radius:12px;background:#f2fbf8;color:#41605d;font-size:13px;line-height:1.55}
+.registration-consents{display:grid;gap:10px}.registration-consents label{display:flex;align-items:flex-start;gap:9px;font-size:10px;font-weight:500;line-height:1.5}.registration-consents input{width:auto;margin-top:2px;accent-color:#0f766e}.registration-consents a{color:#0f766e;font-weight:750}
+.registration-links{margin-top:16px}
+.registration-links .register-link{margin:5px 0}
+.company-register-link{font-size:12px}
+
+.invitation-admin-layout{display:grid;grid-template-columns:minmax(340px,410px) minmax(520px,1fr);align-items:start;gap:24px;max-width:1250px;margin:0 auto}
+.invitation-create-panel,.registration-review-panel{min-width:0;padding:0;overflow:hidden}
+.invitation-create-panel{position:sticky;top:24px}
+.invitation-section-head{display:grid;grid-template-columns:48px 1fr;gap:14px;align-items:center;padding:25px 26px 21px;border-bottom:1px solid #e8efed;background:linear-gradient(135deg,#fbfdfc,#f2faf8)}
+.invitation-section-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;color:#087f73;background:#ddf5ef;font-size:22px;font-weight:900}
+.invitation-section-head h3,.review-panel-head h3{margin:5px 0 0;font-size:18px}
+.invitation-section-head p,.review-panel-head p{margin:6px 0 0;color:#71817f;font-size:11px;line-height:1.5}
+.invitation-create-form{display:grid;gap:17px;padding:23px 26px 25px}
+.invitation-create-form label,.registration-approval-form label{display:grid;gap:8px;color:#23413e;font-size:11px;font-weight:750}
+.invitation-create-form label>span{display:flex;align-items:center;justify-content:space-between}
+.invitation-create-form label small{padding:3px 7px;border-radius:20px;color:#7b8b88;background:#f0f4f3;font-size:8px;text-transform:uppercase;letter-spacing:.5px}
+.invitation-create-form label em{color:#84928f;font-size:9px;font-style:normal;font-weight:500}
+.invitation-create-form input,.registration-approval-form select,.registration-reject-form input{width:100%;height:43px;border:1px solid #d8e4e1;border-radius:11px;padding:0 12px;outline:none;color:#16302d;background:#fff;font-size:12px}
+.invitation-create-form input:focus,.registration-approval-form select:focus,.registration-reject-form input:focus{border-color:#159588;box-shadow:0 0 0 3px #e2f4f1}
+.invitation-create-form input::placeholder,.registration-reject-form input::placeholder{color:#a3afad}
+.invitation-limits{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.input-suffix{position:relative}
+.input-suffix input{padding-right:48px}
+.input-suffix b{position:absolute;top:50%;right:12px;transform:translateY(-50%);color:#82918f;font-size:10px}
+.invitation-submit{height:45px;margin-top:2px;box-shadow:0 7px 17px rgba(15,118,110,.16)}
+.invitation-submit span{font-size:18px;font-weight:400}
+.invitation-list-heading{display:flex;align-items:center;justify-content:space-between;padding:18px 26px 10px;border-top:1px solid #edf2f1}
+.invitation-list-heading strong{font-size:12px}
+.invitation-list-heading span{color:#83918f;font-size:10px}
+.invitation-code-list{display:grid;gap:12px;padding:0 26px 26px}
+.invitation-code-list>article{padding:16px;border:1px solid #dce8e5;border-radius:15px;background:#fbfdfc}
+.invitation-code-top{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:9px}
+.code-status-dot{width:8px;height:8px;border-radius:50%;background:#20a98d;box-shadow:0 0 0 4px #e4f6f1}
+.invitation-code-list article.unavailable .code-status-dot{background:#aab5b3;box-shadow:0 0 0 4px #eef2f1}
+.invitation-code-list code{overflow:hidden;color:#087f73;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;font-weight:900;text-overflow:ellipsis}
+.invitation-code-list button,.registration-reject-form button,.registration-review-empty button{border:0;border-radius:9px;padding:8px 10px;color:#087f73;background:#e8f5f2;font-size:10px;font-weight:800;cursor:pointer}
+.invitation-code-list button:hover,.registration-review-empty button:hover{background:#d9efea}
+.invitation-code-list button.copied,.registration-review-empty button.copied{color:#fff;background:#159588}
+.invitation-usage{display:flex;justify-content:space-between;gap:12px;margin:14px 0 9px;color:#758582;font-size:9px}
+.invitation-usage b{color:#16302d;font-size:11px}
+.invitation-progress{height:5px;overflow:hidden;border-radius:20px;background:#e9efee}
+.invitation-progress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#0f766e,#23ad96)}
+.invitation-code-list form{margin-top:10px}
+.invitation-code-list .invitation-toggle{padding:0;color:#71817f;background:transparent}
+.invitation-code-list .invitation-toggle:hover{color:#b25248;background:transparent}
+.invitation-code-list>article.unavailable{opacity:.68}
+.invitation-list-empty{padding:26px;text-align:center;color:#71817f;background:#f8fbfa;border-radius:14px;font-size:11px}
+
+.registration-review-panel{min-height:480px}
+.registration-review-standalone{max-width:1000px;margin:0 auto;overflow:hidden}.registration-head-actions{display:flex;align-items:center;gap:10px}.registration-head-actions>button{border:1px solid #cce1dd;border-radius:9px;padding:9px 11px;background:#f2faf8;color:#087f73;font-size:9px;font-weight:800;cursor:pointer}.registration-head-actions>button:hover,.registration-head-actions>button.copied{background:#e0f3ee}
+.review-panel-head{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 28px 22px;border-bottom:1px solid #e8efed}
+.pending-total{display:flex;align-items:center;gap:7px;white-space:nowrap;padding:7px 11px;border-radius:999px;color:#9a681c;background:#fff4db;font-size:10px;font-weight:700}
+.pending-total b{display:grid;place-items:center;min-width:20px;height:20px;border-radius:50%;color:#fff;background:#d8952d;font-size:10px}
+.registration-review-list{display:grid;gap:14px;padding:22px 28px 28px}
+.registration-review-empty{min-height:320px;display:grid;place-items:center;align-content:center;text-align:center;padding:40px 20px}
+.registration-review-empty>span{display:grid;place-items:center;width:62px;height:62px;margin-bottom:14px;border-radius:20px;color:#159588;background:#e5f6f2;font-size:28px}
+.registration-review-empty h4{margin:0;font-size:16px}
+.registration-review-empty p{max-width:390px;margin:8px 0 18px;color:#71817f;font-size:11px;line-height:1.65}
+.registration-review-empty button{padding:10px 14px}
+.registration-review-card{padding:19px;border:1px solid #dce7e5;border-radius:16px;background:#fff}
+.registration-person{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:14px}
+.registration-person>span{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;color:#087f73;background:#dff7f1;font-weight:850}
+.registration-person>b{border-radius:999px;padding:6px 9px;color:#99620a;background:#fff5d9;font-size:9px}
+.registration-review-card.rejected .registration-person>b{color:#a14339;background:#ffebe8}
+.registration-person strong,.registration-person small{display:block}
+.registration-person strong{font-size:13px}
+.registration-person small{margin-top:3px;color:#687a77;font-size:10px}
+.registration-meta{display:flex;flex-wrap:wrap;gap:7px 18px;margin:13px 0 16px;padding:10px 12px;border-radius:9px;color:#687a77;background:#f7faf9;font-size:10px}
+.registration-meta code{color:#087f73;font-weight:800}
+.registration-approval-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end;gap:10px}
+.registration-reject-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:10px}
+.registration-reject-form button{color:#a3463d;background:#fff0ee}
+.registration-rejected-note{margin:12px 0 0;padding:11px 13px;border-radius:10px;color:#9f3e36;background:#fff1ef;font-size:11px}
+.registration-rejected-note p{margin:5px 0}
+
+@media(max-width:1180px){
+    .invitation-admin-layout{grid-template-columns:minmax(320px,370px) minmax(450px,1fr)}
+    .registration-approval-form{grid-template-columns:1fr 1fr}
+    .registration-approval-form .btn{height:43px}
+}
+@media(max-width:1000px){
+    .invitation-admin-layout{grid-template-columns:1fr;max-width:760px}
+    .invitation-create-panel{position:static}
+}
+@media(max-width:680px){
+    .employee-register-head{grid-template-columns:48px 1fr;gap:12px}
+    .invitation-symbol{width:48px;height:48px;border-radius:15px}
+    .invitation-section-head,.review-panel-head{padding:20px}
+    .invitation-create-form{padding:20px}
+    .invitation-list-heading{padding:17px 20px 10px}
+    .invitation-code-list,.registration-review-list{padding:0 20px 20px}
+    .review-panel-head{align-items:flex-start}
+    .review-panel-head p{display:none}
+    .invitation-limits,.registration-approval-form,.registration-reject-form{grid-template-columns:1fr}
+    .registration-person{grid-template-columns:40px minmax(0,1fr);align-items:start}
+    .registration-person>b{grid-column:2;justify-self:start}
+    .registration-approval-form .btn,.registration-reject-form .btn{width:100%}
+    .invitation-usage{display:grid;gap:5px}
+}

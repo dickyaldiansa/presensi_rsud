@@ -1,0 +1,15 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Layani hanya aset publik dari folder public.
+    RewriteRule ^(css|js|images|build|storage|models)/(.*)$ public/$1/$2 [END]
+    RewriteRule ^favicon\.svg$ public/favicon.svg [END]
+
+    # Semua halaman aplikasi diproses oleh front controller Laravel di root.
+    RewriteRule ^index\.php$ - [L]
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    DirectoryIndex index.php
+</IfModule>
