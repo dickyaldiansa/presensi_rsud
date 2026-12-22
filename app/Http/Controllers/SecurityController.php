@@ -50,7 +50,7 @@ class SecurityController extends Controller
         ]);
 
         if ($user->pegawai_id && $data['employee_id'] !== $user->employee_id) {
-            throw ValidationException::withMessages(['employee_id' => 'Nomor KTP hanya dapat dikoreksi administrator.']);
+            throw ValidationException::withMessages(['employee_id' => 'Koreksi nomor KTP melalui menu Biodata & Berkas agar data identitas dan username tetap sesuai.']);
         }
         $oldEmployeeId = $user->employee_id;
         $employeeIdChanged = $oldEmployeeId !== $data['employee_id'];

@@ -6,6 +6,7 @@
 @php($types = \App\Models\EmployeeDocument::TYPES)
 @php($uploadedTypes = collect(array_keys($types))->filter(fn ($type) => $documents->get($type, collect())->isNotEmpty())->count())
 @php($tab = request('tab') === 'berkas' ? 'berkas' : 'biodata')
+@php($editingIdentity = ! $isAdmin && $pegawai && (request()->boolean('edit') || old('_bio_form') === 'identity'))
 @if($isAdmin)<a class="bio-back" href="{{ route('admin.employees.index') }}">&larr; Kembali ke data pegawai</a>@endif
 <section class="panel bio-hero">
     <div class="bio-person"><span class="bio-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($employee->name, 0, 1)) }}</span><div><span class="eyebrow">{{ $isAdmin ? 'DATA PEGAWAI' : 'AKUN PEGAWAI' }}</span><h2>{{ $employee->name }}</h2><p>{{ $employee->position ?: 'Pegawai' }} &middot; {{ $employee->department ?: 'Belum ditentukan' }}</p></div></div>
@@ -18,13 +19,31 @@
 @if($tab === 'biodata')
 <div class="bio-layout">
     <section class="panel">
-        <div class="panel-head"><div><span class="eyebrow">IDENTITAS & KEPEGAWAIAN</span><h3>Data biodata</h3></div></div>
+        <div class="panel-head bio-identity-heading"><div><span class="eyebrow">IDENTITAS & KEPEGAWAIAN</span><h3>Data biodata</h3></div>
+            @if(! $isAdmin && $pegawai && ! $editingIdentity)<a class="btn secondary" href="{{ route('biodata.edit', ['edit' => 1]) }}">Edit Data</a>@endif
+        </div>
+        @if($editingIdentity)
+            <form method="post" action="{{ route('biodata.identity.update') }}" class="bio-form bio-identity-form">
+                @csrf @method('PUT')
+                <input type="hidden" name="_bio_form" value="identity">
+                <div class="bio-identity-fields">
+                    <label>Nama lengkap<input name="nama" maxlength="100" value="{{ old('nama', $employee->name) }}" autocomplete="name" required>@error('nama')<small class="field-error">{{ $message }}</small>@enderror</label>
+                    <label>NIK / Nomor KTP<input name="no_ktp" inputmode="numeric" maxlength="32" value="{{ old('no_ktp', $pegawai->no_ktp ?: $employee->employee_id) }}" required><small>Jika NIK diganti, gunakan 16 digit angka. NIK baru juga menjadi username login Anda.</small>@error('no_ktp')<small class="field-error">{{ $message }}</small>@enderror</label>
+                    <label>Tempat lahir<input name="tempat_lahir" maxlength="255" value="{{ old('tempat_lahir', $pegawai->tempat_lahir) }}"></label>
+                    <label>Tanggal lahir<input name="tanggal_lahir" type="date" max="{{ today()->toDateString() }}" value="{{ old('tanggal_lahir', $pegawai->tanggal_lahir?->format('Y-m-d')) }}">@error('tanggal_lahir')<small class="field-error">{{ $message }}</small>@enderror</label>
+                    <label class="bio-identity-education">Pendidikan<input name="pendidikan" maxlength="255" value="{{ old('pendidikan', $pegawai->pendidikan) }}" placeholder="Contoh: S1 Keperawatan"></label>
+                </div>
+                <div class="bio-identity-actions"><button type="submit" class="btn primary">Simpan Perubahan</button><a class="btn secondary" href="{{ route('biodata.edit') }}">Batal</a></div>
+            </form>
+        @endif
         <dl class="bio-details">
+            @unless($editingIdentity)
             <div><dt>Nama lengkap</dt><dd>{{ $employee->name }}</dd></div>
             <div><dt>NIK / Nomor KTP</dt><dd>{{ $pegawai?->no_ktp ?: $employee->employee_id ?: 'Belum diisi' }}</dd></div>
             <div><dt>Tempat lahir</dt><dd>{{ $pegawai?->tempat_lahir ?: 'Belum diisi' }}</dd></div>
             <div><dt>Tanggal lahir</dt><dd>{{ $pegawai?->tanggal_lahir?->translatedFormat('d F Y') ?: 'Belum diisi' }}</dd></div>
             <div><dt>Pendidikan</dt><dd>{{ $pegawai?->pendidikan ?: 'Belum diisi' }}</dd></div>
+            @endunless
             <div><dt>Nomor registrasi</dt><dd>{{ $pegawai?->no_reg ?: 'Belum diisi' }}</dd></div>
             <div><dt>Status pegawai</dt><dd>{{ $pegawai?->status_pegawai ?: 'Belum diisi' }}</dd></div>
             <div><dt>Terhitung mulai tanggal</dt><dd>{{ $pegawai?->tmt?->translatedFormat('d F Y') ?: 'Belum diisi' }}</dd></div>
@@ -33,7 +52,7 @@
             <div><dt>Departemen</dt><dd>{{ $employee->department ?: 'Belum diatur' }}</dd></div>
             <div><dt>Lokasi kerja</dt><dd>{{ $employee->office?->name ?: 'Belum diatur' }}</dd></div>
         </dl>
-        <div class="bio-info">{{ $isAdmin ? 'Koreksi identitas dan pengaturan kerja dapat dilakukan melalui Edit Pegawai.' : 'Untuk koreksi nama, NIK, tanggal lahir, pendidikan, atau pengaturan kerja, hubungi administrator.' }}</div>
+        <div class="bio-info">{{ $isAdmin ? 'Koreksi identitas dan pengaturan kerja dapat dilakukan melalui Edit Pegawai.' : 'Nama, NIK, tempat dan tanggal lahir, serta pendidikan dapat diperbarui melalui Edit Data. Untuk pengaturan kerja, hubungi administrator.' }}</div>
         @if($isAdmin)<a class="btn secondary" href="{{ route('admin.employees.edit', $employee) }}">Edit Pegawai</a>@endif
     </section>
     <aside class="panel bio-contact-panel">

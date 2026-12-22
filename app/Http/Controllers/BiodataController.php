@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\EmployeeDocument;
 use App\Models\User;
 use App\Services\EmployeeDocumentStorage;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -43,6 +44,52 @@ class BiodataController extends Controller
         });
 
         return back()->with('success', 'Biodata kontak berhasil diperbarui.');
+    }
+
+    public function updateIdentity(Request $request)
+    {
+        $nikChanged = false;
+        try {
+            DB::transaction(function () use ($request, &$nikChanged) {
+                $user = User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
+                $pegawai = $user->pegawai()->lockForUpdate()->first();
+                if (! $pegawai) {
+                    throw ValidationException::withMessages(['biodata' => 'Biodata resmi belum terhubung. Hubungi administrator untuk melengkapi data pegawai.']);
+                }
+                $nikRules = [
+                    'required', 'string', 'max:32',
+                    Rule::unique('pegawai', 'no_ktp')->ignore($pegawai->id),
+                    Rule::unique('users', 'employee_id')->ignore($user->id),
+                ];
+                // NIK lama 15/17 digit tetap boleh dipertahankan sampai koreksi tersedia.
+                if ($request->input('no_ktp') !== $pegawai->no_ktp) {
+                    $nikRules[] = 'regex:/^[0-9]{16}$/D';
+                }
+                $data = $request->validate([
+                    'nama' => ['required', 'string', 'max:100'],
+                    'no_ktp' => $nikRules,
+                    'tempat_lahir' => ['nullable', 'string', 'max:255'],
+                    'tanggal_lahir' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
+                    'pendidikan' => ['nullable', 'string', 'max:255'],
+                ], [
+                    'no_ktp.unique' => 'Nomor KTP sudah digunakan pegawai atau akun lain.',
+                    'no_ktp.regex' => 'Nomor KTP baru harus berisi tepat 16 digit angka.',
+                    'tanggal_lahir.before_or_equal' => 'Tanggal lahir tidak boleh melewati hari ini.',
+                ]);
+                $nikChanged = $user->employee_id !== $data['no_ktp'];
+                $pegawai->update($data + ['ktp_valid' => preg_match('/^[0-9]{16}$/D', $data['no_ktp']) === 1]);
+                $user->update(['name' => $data['nama'], 'employee_id' => $data['no_ktp']]);
+                AuditLog::record('employee.identity_updated', $pegawai, 'Pegawai memperbarui identitas biodata.', [
+                    'fields' => array_keys($data), 'login_id_changed' => $nikChanged,
+                ]);
+            });
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages(['no_ktp' => 'Nomor KTP sudah digunakan pegawai atau akun lain.']);
+        }
+
+        return redirect()->route('biodata.edit')->with('success', $nikChanged
+            ? 'Biodata berhasil diperbarui. Gunakan nomor KTP baru saat login berikutnya; kata sandi tetap sama.'
+            : 'Biodata berhasil diperbarui.');
     }
 
     public function upload(Request $request, EmployeeDocumentStorage $storage)

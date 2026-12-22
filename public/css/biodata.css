@@ -27,6 +27,12 @@
 .bio-form input,.bio-form textarea { width:100%; box-sizing:border-box; min-width:0; padding:11px 12px; border:1px solid #d5e2dc; border-radius:9px; background:white; color:#31545b; font:inherit; font-weight:400; }
 .bio-form textarea { resize:vertical; }
 .bio-form label>small { font-size:10px; font-weight:400; line-height:1.7; color:#7b8f87; }
+.bio-identity-heading { flex-wrap:wrap; gap:12px; }
+.bio-identity-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; align-items:start; }
+.bio-identity-education { grid-column:1/-1; }
+.bio-identity-actions { display:flex; flex-wrap:wrap; gap:10px; padding-bottom:18px; border-bottom:1px solid #e6ede7; }
+.bio-form label>.field-error { color:#ae4c39; }
+@media(max-width:600px) { .bio-identity-fields { grid-template-columns:1fr; } .bio-identity-actions .btn { flex:1; } }
 .bio-form input:focus-visible,.bio-form textarea:focus-visible,.bio-tabs>a:focus-visible,.bio-replace>summary:focus-visible,.bio-new-upload>summary:focus-visible { outline:2px solid #499783; outline-offset:2px; }
 .bio-profile-link { display:block; margin-top:24px; padding-top:18px; border-top:1px solid #e5ece6; color:#2c7a69; font-size:12px; }
 .bio-document-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; align-items:start; }

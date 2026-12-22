@@ -247,4 +247,101 @@ class BiodataTest extends TestCase
             'document_path' => 'dummy.pdf', 'original_name' => 'dummy.pdf', 'mime_type' => 'application/pdf', 'file_size' => 1,
         ]);
     }
+
+    public function test_employee_can_edit_identity_and_use_new_ktp_for_login_with_same_password(): void
+    {
+        config(['employees.official_only' => true]);
+        $user = $this->employee();
+        $oldNik = $user->employee_id;
+        $password = $user->password;
+        $this->actingAs($user)->get('/biodata')->assertOk()->assertSee('Edit Data');
+        $this->get('/biodata?edit=1')->assertOk()->assertSee('Simpan Perubahan')->assertSee('name="no_ktp"', false);
+        $this->put(route('biodata.identity.update'), [
+            'nama' => 'Nama Pegawai Diperbarui', 'no_ktp' => '2171000000000001',
+            'tempat_lahir' => 'Tanjungpinang', 'tanggal_lahir' => '1994-02-13', 'pendidikan' => 'Profesi Ners',
+        ])->assertSessionHasNoErrors()->assertRedirect(route('biodata.edit'));
+        $user->refresh();
+        $this->assertSame('Nama Pegawai Diperbarui', $user->name);
+        $this->assertSame($user->name, $user->pegawai->nama);
+        $this->assertSame('2171000000000001', $user->employee_id);
+        $this->assertSame($user->employee_id, $user->pegawai->no_ktp);
+        $this->assertTrue($user->pegawai->ktp_valid);
+        $this->assertSame('1994-02-13', $user->pegawai->tanggal_lahir->toDateString());
+        $this->assertSame('Profesi Ners', $user->pegawai->pendidikan);
+        $this->assertSame($password, $user->password);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'employee.identity_updated']);
+        $this->post('/logout');
+        $this->post('/login', ['login' => $oldNik, 'password' => 'password'])->assertSessionHasErrors('login');
+        $this->post('/login', ['login' => $user->employee_id, 'password' => 'password'])->assertRedirect('/dashboard');
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_duplicate_nik_from_another_employee_or_admin_is_rejected_atomically(): void
+    {
+        $user = $this->employee();
+        $other = $this->employee();
+        $admin = User::factory()->create(['is_admin' => true, 'employee_id' => '2171000000000099']);
+        $beforeUser = $user->fresh()->getRawOriginal();
+        $beforePegawai = $user->fresh()->pegawai->getRawOriginal();
+        foreach ([$other->employee_id, $admin->employee_id] as $nik) {
+            $this->actingAs($user)->from('/biodata?edit=1')->put(route('biodata.identity.update'), [
+                '_bio_form' => 'identity', 'nama' => 'Tidak Boleh Tersimpan', 'no_ktp' => $nik,
+            ])->assertSessionHasErrors('no_ktp')->assertRedirect('/biodata?edit=1');
+            $this->assertSame($beforeUser, $user->fresh()->getRawOriginal());
+            $this->assertSame($beforePegawai, $user->fresh()->pegawai->getRawOriginal());
+        }
+    }
+
+    public function test_identity_edit_preserves_existing_nonstandard_nik_but_new_nik_requires_sixteen_digits(): void
+    {
+        $user = $this->employee();
+        foreach (['123456789012345', '12345678901234567'] as $legacyNik) {
+            $user->pegawai->update(['no_ktp' => $legacyNik, 'ktp_valid' => false]);
+            $user->update(['employee_id' => $legacyNik]);
+            $this->actingAs($user)->put(route('biodata.identity.update'), [
+                'nama' => 'Perubahan Nama', 'no_ktp' => $legacyNik, 'pendidikan' => 'S1 Keperawatan',
+            ])->assertSessionHasNoErrors();
+            $this->assertSame($legacyNik, $user->fresh()->employee_id);
+            $this->assertFalse($user->fresh()->pegawai->ktp_valid);
+        }
+        foreach (['12345', '12345678901234ab', '123456789012345678'] as $invalidNik) {
+            $this->actingAs($user)->put(route('biodata.identity.update'), [
+                'nama' => 'Pegawai', 'no_ktp' => $invalidNik,
+            ])->assertSessionHasErrors('no_ktp');
+        }
+        $this->put(route('biodata.identity.update'), [
+            'nama' => '', 'no_ktp' => '2171000000000002', 'tanggal_lahir' => today()->addDay()->toDateString(),
+        ])->assertSessionHasErrors(['nama', 'tanggal_lahir']);
+    }
+
+    public function test_identity_edit_cannot_change_other_employees_permissions_or_work_settings(): void
+    {
+        $user = $this->employee();
+        $other = $this->employee();
+        $beforeOther = $other->fresh()->getRawOriginal();
+        $this->actingAs($user)->put(route('biodata.identity.update'), [
+            'nama' => 'Pegawai Tetap', 'no_ktp' => $user->employee_id,
+            'user_id' => $other->id, 'pegawai_id' => $other->pegawai_id, 'is_admin' => true,
+            'jabatan' => 'Direktur', 'position' => 'Direktur', 'department' => 'Lain',
+            'employee_category_id' => 9999, 'office_id' => 9999, 'no_reg' => 'BERUBAH',
+            'status_pegawai' => 'BERUBAH', 'tmt' => '2000-01-01', 'password' => 'Diganti123',
+        ])->assertSessionHasNoErrors();
+        $this->assertFalse($user->fresh()->is_admin);
+        $this->assertSame('Perawat', $user->fresh()->position);
+        $this->assertSame('Keperawatan', $user->fresh()->department);
+        $this->assertSame('Perawat', $user->fresh()->pegawai->jabatan);
+        $this->assertSame($beforeOther, $other->fresh()->getRawOriginal());
+    }
+
+    public function test_identity_edit_is_only_available_for_active_linked_employee_accounts(): void
+    {
+        $this->get('/biodata?edit=1')->assertRedirect(route('login'));
+        $this->put(route('biodata.identity.update'), [])->assertRedirect(route('login'));
+        $unlinked = User::factory()->create();
+        $this->actingAs($unlinked)->put(route('biodata.identity.update'), [])->assertSessionHasErrors('biodata');
+        $pending = User::factory()->create(['account_status' => 'pending']);
+        $this->actingAs($pending)->put(route('biodata.identity.update'), [])->assertForbidden();
+        $admin = User::factory()->create(['is_admin' => true]);
+        $this->actingAs($admin)->put(route('biodata.identity.update'), [])->assertForbidden();
+    }
 }

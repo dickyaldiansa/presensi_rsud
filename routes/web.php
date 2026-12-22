@@ -64,6 +64,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::get('/biodata', [BiodataController::class, 'edit'])->name('biodata.edit');
         Route::put('/biodata', [BiodataController::class, 'update'])->name('biodata.update');
+        Route::put('/biodata/identitas', [BiodataController::class, 'updateIdentity'])->middleware('throttle:10,1')->name('biodata.identity.update');
         Route::post('/biodata/berkas', [BiodataController::class, 'upload'])->middleware('throttle:15,1')->name('biodata.documents.store');
         Route::put('/biodata/berkas/{employeeDocument}', [BiodataController::class, 'replace'])->middleware('throttle:15,1')->name('biodata.documents.replace');
         Route::put('/profil/foto', [ProfileController::class, 'update'])->name('profile.photo.update');

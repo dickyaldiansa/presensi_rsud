@@ -4,7 +4,7 @@
 @section('content')
 <div class="security-page-grid">
     <section class="panel security-panel security-credentials">
-        <div class="security-panel-head"><span>✎</span><div><span class="eyebrow">KREDENSIAL LOGIN</span><h3>{{ auth()->user()->pegawai_id ? 'Keamanan login dan kata sandi' : 'Ganti ID pegawai dan kata sandi' }}</h3><p>{{ auth()->user()->pegawai_id ? 'Nomor KTP mengikuti data resmi. Hubungi administrator untuk koreksi identitas.' : 'Anda dapat mengganti salah satu atau keduanya. Konfirmasikan perubahan menggunakan kata sandi saat ini.' }}</p></div></div>
+        <div class="security-panel-head"><span>✎</span><div><span class="eyebrow">KREDENSIAL LOGIN</span><h3>{{ auth()->user()->pegawai_id ? 'Keamanan login dan kata sandi' : 'Ganti ID pegawai dan kata sandi' }}</h3><p>{{ auth()->user()->pegawai_id ? 'Nomor KTP mengikuti biodata. Gunakan Edit Data di menu Biodata & Berkas untuk koreksi identitas.' : 'Anda dapat mengganti salah satu atau keduanya. Konfirmasikan perubahan menggunakan kata sandi saat ini.' }}</p></div></div>
         <form method="post" action="{{ route('security.credentials.update') }}" class="credentials-form">@csrf @method('put')
             <div class="credentials-fields">
                 <label>{{ auth()->user()->pegawai_id ? 'NIK / nomor KTP' : 'ID pegawai / NIK baru' }}<input name="employee_id" value="{{ old('employee_id', auth()->user()->employee_id) }}" maxlength="30" autocomplete="username" @readonly(auth()->user()->pegawai_id) required><small>{{ auth()->user()->pegawai_id ? 'Nomor KTP digunakan sebagai username.' : 'ID ini akan digunakan saat login berikutnya.' }}</small></label>

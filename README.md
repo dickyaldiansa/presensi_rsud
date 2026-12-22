@@ -127,9 +127,12 @@ melalui route terautentikasi. PDF dapat dibuka di browser; Word diunduh.
 
 Menu Biodata & Berkas tersedia di bagian Akun dan melalui Profil Saya pada ponsel.
 Data identitas bersumber dari tabel pegawai yang sudah ada. Pegawai dapat langsung
-memperbarui alamat, nomor HP, dan email kontak, tanpa mengubah NIK, akun login,
-atau pengaturan kerja. Nama, NIK, tempat/tanggal lahir, dan pendidikan dikoreksi
-administrator melalui Edit Pegawai. Email kontak terpisah dari email akun login.
+memperbarui alamat, nomor HP, dan email kontak. Tombol Edit Data pada biodata juga
+mengizinkan perubahan nama, NIK, tempat/tanggal lahir, dan pendidikan. Nama dan NIK
+disinkronkan dengan akun login dalam satu transaksi; NIK baru harus unik dan 16 digit.
+NIK lama 15/17 digit tetap boleh dipertahankan sampai koreksi tersedia. Perubahan NIK
+tidak mengganti kata sandi. Pengaturan kerja tetap dikelola administrator melalui
+Edit Pegawai. Email kontak terpisah dari email akun login.
 
 Jenis berkas: KTP, ijazah, transkrip nilai, pas foto, dan berkas lainnya. Format
 PDF/JPG/PNG maksimal 10 MB, tanpa verifikasi administrator. KTP dan pas foto masing-masing
