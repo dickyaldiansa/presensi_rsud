@@ -5,12 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\EmployeeCategory;
 use App\Models\Office;
+use App\Models\Pegawai;
 use App\Models\Shift;
 use App\Models\User;
-use App\Services\SikEmployeeDirectory;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -31,36 +30,38 @@ class EmployeeController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'], 'employee_id' => ['required', 'string', 'max:30', Rule::unique('users', 'employee_id')],
             'email' => ['required', 'email', 'max:120', 'unique:users,email'], 'department' => ['required', 'string', 'max:100'],
-            'position' => ['required', 'string', 'max:100'], 'office_id' => ['required', Rule::exists('offices', 'id')],
-            'shift_id' => ['required', Rule::exists('shifts', 'id')], 'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
+            'position' => ['required', 'string', 'max:255'], 'office_id' => ['required', Rule::exists('offices', 'id')],
+            'shift_id' => ['nullable', Rule::exists('shifts', 'id')], 'password' => config('employees.official_only') ? ['exclude'] : ['required', 'confirmed', Password::min(8)->letters()->numbers()],
             'employee_category_id' => ['required', Rule::exists('employee_categories', 'id')],
         ]);
+        if (config('employees.official_only') && ! isset($data['password'])) {
+            $data['password'] = 'presensi';
+        }
         $this->ensureShiftMatchesCategory($data);
-        User::create($data);
+        if (config('employees.official_only')) {
+            $request->validate(['employee_id' => ['required', 'regex:/^[0-9]{16}$/D', Rule::unique('pegawai', 'no_ktp')]]);
+            DB::transaction(function () use ($data) {
+                $pegawai = Pegawai::create([
+                    'nama' => $data['name'], 'no_ktp' => $data['employee_id'], 'ktp_valid' => preg_match('/^[0-9]{16}$/D', $data['employee_id']) === 1,
+                    'jabatan' => $data['position'], 'employee_category_id' => $data['employee_category_id'],
+                    'email' => $data['email'], 'keterangan' => $data['department'],
+                ]);
+                User::create($data + ['pegawai_id' => $pegawai->id, 'uses_default_password' => true]);
+                DB::table('jabatan_kelompok')->insertOrIgnore([
+                    'jabatan' => $data['position'], 'employee_category_id' => $data['employee_category_id'],
+                    'created_at' => now(), 'updated_at' => now(),
+                ]);
+            });
+        } else {
+            User::create($data);
+        }
 
         return redirect()->route('admin.employees.index')->with('success', 'Pegawai baru berhasil ditambahkan.');
     }
 
-    public function index(Request $request, SikEmployeeDirectory $directory)
+    public function index(Request $request)
     {
-        if (config('database.sik_employee_directory')) {
-            $sourceUnavailable = false;
-            try {
-                $employees = $directory->paginate($request->string('search')->toString());
-            } catch (QueryException $exception) {
-                report($exception);
-                $sourceUnavailable = true;
-                $employees = new LengthAwarePaginator([], 0, 15, LengthAwarePaginator::resolveCurrentPage(), [
-                    'path' => $request->url(), 'query' => $request->query(),
-                ]);
-            }
-
-            return view('admin.employees.index', [
-                'employees' => $employees, 'sikDirectory' => true, 'sourceUnavailable' => $sourceUnavailable,
-            ]);
-        }
-
-        $employees = User::where('is_admin', false)->where('account_status', 'active')->with(['office', 'shift', 'employeeCategory', 'pendingFacePhotoRequest'])
+        $employees = User::where('is_admin', false)->with(['pegawai', 'office', 'shift', 'employeeCategory', 'pendingFacePhotoRequest'])
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = $request->search;
                 $query->where(fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('employee_id', 'like', "%{$search}%")->orWhere('department', 'like', "%{$search}%"));
@@ -88,23 +89,44 @@ class EmployeeController extends Controller
             'name' => ['required', 'string', 'max:100'],
             'employee_id' => ['required', 'string', 'max:30', Rule::unique('users')->ignore($employee->id)],
             'email' => ['required', 'email', 'max:120', Rule::unique('users')->ignore($employee->id)],
-            'department' => ['required', 'string', 'max:100'], 'position' => ['required', 'string', 'max:100'],
+            'department' => ['required', 'string', 'max:100'], 'position' => ['required', 'string', 'max:255'],
             'employee_category_id' => ['required', Rule::exists('employee_categories', 'id')],
             'office_id' => ['required', Rule::exists('offices', 'id')],
-            'shift_id' => ['required', Rule::exists('shifts', 'id')],
+            'shift_id' => ['nullable', Rule::exists('shifts', 'id')],
             'password' => ['nullable', 'confirmed', Password::min(8)->letters()->numbers()],
         ]);
         $this->ensureShiftMatchesCategory($data);
         if (blank($data['password'] ?? null)) {
             unset($data['password']);
         }
-        $employee->update($data);
+        if ($employee->pegawai_id && $data['employee_id'] !== $employee->employee_id) {
+            $request->validate(['employee_id' => ['required', 'regex:/^[0-9]{16}$/D', Rule::unique('pegawai', 'no_ktp')->ignore($employee->pegawai_id)]]);
+        }
+        DB::transaction(function () use ($employee, $data) {
+            if ($employee->pegawai_id) {
+                $employee->pegawai->update([
+                    'nama' => $data['name'], 'no_ktp' => $data['employee_id'], 'ktp_valid' => preg_match('/^[0-9]{16}$/D', $data['employee_id']) === 1,
+                    'jabatan' => $data['position'], 'employee_category_id' => $data['employee_category_id'],
+                ]);
+                if ($employee->account_status === 'needs_correction') {
+                    $employee->account_status = 'active';
+                }
+            }
+            $employee->fill($data);
+            if (isset($data['password'])) {
+                $employee->uses_default_password = false;
+            }
+            $employee->save();
+        });
 
         return redirect()->route('admin.employees.index')->with('success', 'Data pegawai berhasil diperbarui.');
     }
 
     private function ensureShiftMatchesCategory(array $data): void
     {
+        if (empty($data['shift_id'])) {
+            return;
+        }
         if (! Shift::whereKey($data['shift_id'])->where('employee_category_id', $data['employee_category_id'])->exists()) {
             throw ValidationException::withMessages(['shift_id' => 'Shift tidak sesuai dengan kategori tenaga yang dipilih.']);
         }

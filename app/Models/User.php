@@ -19,7 +19,7 @@ class User extends Authenticatable implements MustVerifyEmail
      *
      * @var list<string>
      */
-    protected $fillable = ['name', 'email', 'password', 'employee_id', 'department', 'position', 'employee_category_id', 'avatar', 'profile_photo_verified_at', 'office_id', 'shift_id', 'is_admin', 'account_status', 'employment_reviewed_by', 'employment_reviewed_at', 'employment_review_notes', 'privacy_consent_at', 'biometric_consent_at', 'two_factor_enabled'];
+    protected $fillable = ['pegawai_id', 'uses_default_password', 'name', 'email', 'password', 'employee_id', 'department', 'position', 'employee_category_id', 'avatar', 'profile_photo_verified_at', 'office_id', 'shift_id', 'is_admin', 'account_status', 'employment_reviewed_by', 'employment_reviewed_at', 'employment_review_notes', 'privacy_consent_at', 'biometric_consent_at', 'two_factor_enabled'];
 
     /**
      * The attributes that should be hidden for serialization.
@@ -42,12 +42,18 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_admin' => 'boolean',
+            'uses_default_password' => 'boolean',
             'profile_photo_verified_at' => 'datetime',
             'employment_reviewed_at' => 'datetime',
             'privacy_consent_at' => 'datetime',
             'biometric_consent_at' => 'datetime',
             'two_factor_enabled' => 'boolean',
         ];
+    }
+
+    public function pegawai()
+    {
+        return $this->belongsTo(Pegawai::class);
     }
 
     public function office()

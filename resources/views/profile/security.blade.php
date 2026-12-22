@@ -4,15 +4,15 @@
 @section('content')
 <div class="security-page-grid">
     <section class="panel security-panel security-credentials">
-        <div class="security-panel-head"><span>✎</span><div><span class="eyebrow">KREDENSIAL LOGIN</span><h3>Ganti ID pegawai dan kata sandi</h3><p>Anda dapat mengganti salah satu atau keduanya. Konfirmasikan perubahan menggunakan kata sandi saat ini.</p></div></div>
+        <div class="security-panel-head"><span>✎</span><div><span class="eyebrow">KREDENSIAL LOGIN</span><h3>{{ auth()->user()->pegawai_id ? 'Keamanan login dan kata sandi' : 'Ganti ID pegawai dan kata sandi' }}</h3><p>{{ auth()->user()->pegawai_id ? 'Nomor KTP mengikuti data resmi. Hubungi administrator untuk koreksi identitas.' : 'Anda dapat mengganti salah satu atau keduanya. Konfirmasikan perubahan menggunakan kata sandi saat ini.' }}</p></div></div>
         <form method="post" action="{{ route('security.credentials.update') }}" class="credentials-form">@csrf @method('put')
             <div class="credentials-fields">
-                <label>ID pegawai / NIK baru<input name="employee_id" value="{{ old('employee_id', auth()->user()->employee_id) }}" maxlength="30" autocomplete="username" required><small>ID ini akan digunakan saat login berikutnya.</small></label>
+                <label>{{ auth()->user()->pegawai_id ? 'NIK / nomor KTP' : 'ID pegawai / NIK baru' }}<input name="employee_id" value="{{ old('employee_id', auth()->user()->employee_id) }}" maxlength="30" autocomplete="username" @readonly(auth()->user()->pegawai_id) required><small>{{ auth()->user()->pegawai_id ? 'Nomor KTP digunakan sebagai username.' : 'ID ini akan digunakan saat login berikutnya.' }}</small></label>
                 <label>Kata sandi saat ini<input type="password" name="current_password" autocomplete="current-password" required><small>Wajib untuk mengonfirmasi perubahan.</small></label>
                 <label>Kata sandi baru <em>Opsional</em><input type="password" name="password" minlength="8" autocomplete="new-password"><small>Minimal 8 karakter, mengandung huruf dan angka.</small></label>
                 <label>Konfirmasi kata sandi baru<input type="password" name="password_confirmation" minlength="8" autocomplete="new-password"><small>Biarkan keduanya kosong jika hanya mengganti ID.</small></label>
             </div>
-            <div class="credentials-actions"><span>Perubahan ID berlaku pada login berikutnya.</span><button class="btn primary" type="submit">Simpan Kredensial</button></div>
+            <div class="credentials-actions"><span>{{ auth()->user()->pegawai_id ? 'Password baru berlaku pada login berikutnya.' : 'Perubahan ID berlaku pada login berikutnya.' }}</span><button class="btn primary" type="submit">Simpan Kredensial</button></div>
         </form>
     </section>
     <section class="panel security-panel">

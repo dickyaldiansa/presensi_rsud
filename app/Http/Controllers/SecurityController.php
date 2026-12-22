@@ -49,6 +49,9 @@ class SecurityController extends Controller
             'password.different' => 'Kata sandi baru harus berbeda dari kata sandi saat ini.',
         ]);
 
+        if ($user->pegawai_id && $data['employee_id'] !== $user->employee_id) {
+            throw ValidationException::withMessages(['employee_id' => 'Nomor KTP hanya dapat dikoreksi administrator.']);
+        }
         $oldEmployeeId = $user->employee_id;
         $employeeIdChanged = $oldEmployeeId !== $data['employee_id'];
         $passwordChanged = filled($data['password'] ?? null);
@@ -62,6 +65,7 @@ class SecurityController extends Controller
         $changes = ['employee_id' => $data['employee_id']];
         if ($passwordChanged) {
             $changes['password'] = $data['password'];
+            $changes['uses_default_password'] = false;
         }
         $user->update($changes);
 

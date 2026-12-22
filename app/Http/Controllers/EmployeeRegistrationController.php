@@ -12,11 +12,14 @@ class EmployeeRegistrationController extends Controller
 {
     public function create()
     {
+        abort_if(config('employees.official_only'), 403, 'Akun pegawai dikelola administrator dari daftar resmi.');
+
         return view('auth.employee-register');
     }
 
     public function store(Request $request)
     {
+        abort_if(config('employees.official_only'), 403, 'Akun pegawai dikelola administrator dari daftar resmi.');
         $data = Validator::make($request->all(), [
             'name' => ['required', 'string', 'max:100'],
             'employee_id' => ['required', 'string', 'max:30', Rule::unique('users', 'employee_id')],

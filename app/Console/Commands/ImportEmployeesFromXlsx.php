@@ -2,293 +2,96 @@
 
 namespace App\Console\Commands;
 
+use App\Models\AuditLog;
 use App\Models\EmployeeCategory;
 use App\Models\Office;
-use App\Models\PayrollProfile;
-use App\Models\Shift;
+use App\Models\Pegawai;
 use App\Models\User;
+use App\Services\LocalDatabaseBackup;
+use App\Services\OfficialEmployeeSpreadsheet;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 use RuntimeException;
-use SimpleXMLElement;
-use ZipArchive;
 
 class ImportEmployeesFromXlsx extends Command
 {
-    protected $signature = 'employees:import-xlsx {path : Lokasi berkas XLSX} {--dry-run : Validasi tanpa mengubah database}';
+    protected $signature = 'employees:import-xlsx {path : Berkas resmi XLSX} {--dry-run : Periksa tanpa menulis} {--replace : Ganti semua pegawai lama setelah pencadangan}';
 
-    protected $description = 'Impor akun pegawai dari XLSX dengan NIK sebagai ID pegawai dan kata sandi awal';
+    protected $description = 'Impor sumber resmi pegawai lokal, username KTP dan password awal presensi';
 
-    public function handle(): int
+    public function handle(OfficialEmployeeSpreadsheet $reader, LocalDatabaseBackup $backup): int
     {
-        $path = (string) $this->argument('path');
-        if (! is_file($path)) {
-            $this->components->error("Berkas tidak ditemukan: {$path}");
-
-            return self::FAILURE;
-        }
-
         try {
-            $rows = $this->readFirstWorksheet($path);
-            $employees = $this->normalizeRows($rows);
-        } catch (RuntimeException $exception) {
-            $this->components->error($exception->getMessage());
-
-            return self::FAILURE;
-        }
-
-        $duplicateIds = collect($employees)->pluck('employee_id')->duplicates()->unique()->values();
-        if ($duplicateIds->isNotEmpty()) {
-            $this->components->error('NIK duplikat: '.$duplicateIds->implode(', '));
-
-            return self::FAILURE;
-        }
-
-        $this->components->info('Data valid: '.count($employees).' pegawai.');
-        if ($this->option('dry-run')) {
-            $this->components->info('Dry run selesai; database tidak diubah.');
+            $employees = $reader->read((string) $this->argument('path'));
+            $valid = collect($employees)->where('ktp_valid', true)->count();
+            $this->info(count($employees).' pegawai; '.$valid.' KTP berformat valid; '.(count($employees) - $valid).' perlu koreksi data; NIK yang terisi tetap dapat digunakan untuk login.');
+            foreach (collect($employees)->where('ktp_valid', false) as $employee) {
+                $this->warn('Periksa baris '.$employee['data_sumber']['baris'].': '.$employee['nama'].' (panjang KTP '.strlen($employee['no_ktp'] ?? '').').');
+            }
+            $office = Office::where('is_active', true)->orderBy('id')->first();
+            if (! $office) {
+                throw new RuntimeException('Lokasi kerja aktif belum tersedia.');
+            }
+            $ids = collect($employees)->pluck('no_ktp')->filter();
+            if (User::where('is_admin', true)->whereIn('employee_id', $ids)->exists()) {
+                throw new RuntimeException('Identitas bertabrakan dengan administrator.');
+            }
+            if ($this->option('dry-run')) {
+                return self::SUCCESS;
+            }
+            if (! $this->option('replace') && (Pegawai::exists() || User::where('is_admin', false)->exists())) {
+                throw new RuntimeException('Data pegawai sudah ada. Gunakan --replace hanya untuk penggantian resmi.');
+            }
+            $sourcePath = 'imports/'.hash_file('sha256', (string) $this->argument('path')).'.xlsx';
+            if (! Storage::disk('local')->put($sourcePath, file_get_contents((string) $this->argument('path')))) {
+                throw new RuntimeException('Arsip sumber gagal disimpan.');
+            }
+            DB::transaction(function () use ($employees, $office, $reader, $backup) {
+                $old = User::where('is_admin', false)->lockForUpdate()->get();
+                if (DB::table('payroll_items')->whereIn('user_id', $old->modelKeys())->exists()) {
+                    throw new RuntimeException('Ada slip gaji lama. Penggantian dibatalkan agar data penggajian tidak hilang.');
+                }
+                $backupPath = $backup->create();
+                $this->info('Cadangan terverifikasi: '.$backupPath);
+                DB::table('sessions')->whereIn('user_id', $old->modelKeys())->delete();
+                DB::table('password_reset_tokens')->whereIn('email', $old->pluck('email'))->delete();
+                User::whereIn('id', $old->modelKeys())->delete();
+                Pegawai::query()->delete();
+                foreach ($employees as $employee) {
+                    $mapping = DB::table('jabatan_kelompok')->where('jabatan', $employee['jabatan'])->first();
+                    if (! $mapping) {
+                        $category = EmployeeCategory::firstOrCreate(['name' => $reader->category($employee['jabatan'])]);
+                        DB::table('jabatan_kelompok')->insert(['jabatan' => $employee['jabatan'], 'employee_category_id' => $category->id, 'created_at' => now(), 'updated_at' => now()]);
+                        $categoryId = $category->id;
+                    } else {
+                        $categoryId = $mapping->employee_category_id;
+                    }
+                    $pegawai = Pegawai::create($employee + ['employee_category_id' => $categoryId]);
+                    $user = User::create([
+                        'pegawai_id' => $pegawai->id, 'name' => $pegawai->nama,
+                        'employee_id' => $pegawai->no_ktp,
+                        'email' => 'pegawai-'.$pegawai->id.'@presensi.rsud.local',
+                        'department' => $pegawai->keterangan ?: 'Belum ditentukan',
+                        'position' => $pegawai->jabatan, 'employee_category_id' => $categoryId,
+                        'office_id' => $office->id, 'shift_id' => null,
+                        'password' => Hash::make('presensi'), 'uses_default_password' => true,
+                        'account_status' => filled($pegawai->no_ktp) ? 'active' : 'needs_correction',
+                        'is_admin' => false,
+                    ]);
+                    DB::table('payroll_profiles')->insert(['user_id' => $user->id, 'base_salary' => $pegawai->gaji, 'is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
+                }
+                AuditLog::record('employees.official_import', null, 'Sumber resmi pegawai diganti dari Excel.', ['total' => count($employees), 'backup' => basename($backupPath)]);
+            });
+            $this->info('Impor selesai. Administrator dan pengaturan dipertahankan. Password awal: presensi.');
 
             return self::SUCCESS;
-        }
-
-        $office = Office::where('is_active', true)->orderBy('id')->first();
-        if (! $office) {
-            $this->components->error('Tidak ada kantor aktif untuk pegawai impor.');
+        } catch (\Throwable $exception) {
+            report($exception);
+            $this->error($exception->getMessage());
 
             return self::FAILURE;
         }
-
-        $categories = EmployeeCategory::all()->keyBy('name');
-        foreach (['Dokter', 'Perawat', 'Bidan', 'Tenaga Kesehatan Lain', 'Non Medis'] as $name) {
-            if (! $categories->has($name)) {
-                $this->components->error("Kategori pegawai tidak ditemukan: {$name}");
-
-                return self::FAILURE;
-            }
-        }
-
-        $shifts = Shift::orderBy('id')->get()->groupBy('employee_category_id');
-        $created = 0;
-        $updated = 0;
-        $generatedEmails = 0;
-
-        DB::transaction(function () use ($employees, $office, $categories, $shifts, &$created, &$updated, &$generatedEmails): void {
-            foreach ($employees as $employee) {
-                $categoryName = $this->categoryFor($employee);
-                $category = $categories->get($categoryName);
-                $shift = $shifts->get($category->id)?->first();
-                if (! $shift) {
-                    throw new RuntimeException("Shift tidak tersedia untuk kategori {$categoryName}.");
-                }
-
-                $existing = User::withoutGlobalScopes()->where('employee_id', $employee['employee_id'])->first();
-                $email = $this->availableEmail($employee['email'], $employee['employee_id'], $existing?->id);
-                if ($email !== strtolower($employee['email'])) {
-                    $generatedEmails++;
-                }
-
-                $user = $existing ?? new User;
-                $user->fill([
-                    'name' => $employee['name'],
-                    'email' => $email,
-                    'employee_id' => $employee['employee_id'],
-                    'department' => $employee['department'],
-                    'position' => $employee['position'],
-                    'employee_category_id' => $category->id,
-                    'office_id' => $office->id,
-                    'shift_id' => $shift->id,
-                    'is_admin' => false,
-                    'account_status' => 'active',
-                    'password' => Hash::make($employee['employee_id']),
-                    'email_verified_at' => now(),
-                ]);
-                $user->save();
-
-                PayrollProfile::updateOrCreate(
-                    ['user_id' => $user->id],
-                    ['base_salary' => $employee['base_salary'], 'is_active' => true],
-                );
-
-                $existing ? $updated++ : $created++;
-            }
-        });
-
-        $this->components->info("Impor selesai: {$created} dibuat, {$updated} diperbarui.");
-        $this->components->info("Email internal dibuat untuk {$generatedEmails} pegawai.");
-        $this->components->warn('ID pegawai dan kata sandi awal setiap akun adalah NIK masing-masing.');
-
-        return self::SUCCESS;
-    }
-
-    /** @return array<int, array<string, string>> */
-    private function normalizeRows(array $rows): array
-    {
-        if (count($rows) < 2) {
-            throw new RuntimeException('Worksheet tidak berisi data pegawai.');
-        }
-
-        $headers = [];
-        foreach ($rows[0] as $column => $value) {
-            $headers[$this->normalizeHeader($value)] = $column;
-        }
-
-        foreach (['nama', 'nik_nomorktp', 'jabatanstatistik', 'bagian_unit', 'medis_nakes_non', 'nilai_upah_gaji'] as $required) {
-            if (! isset($headers[$required])) {
-                throw new RuntimeException("Kolom wajib tidak ditemukan: {$required}");
-            }
-        }
-
-        $employees = [];
-        foreach (array_slice($rows, 1) as $index => $row) {
-            $name = trim($row[$headers['nama']] ?? '');
-            $employeeId = ltrim(trim($row[$headers['nik_nomorktp']] ?? ''), "'");
-            if ($name === '' && $employeeId === '') {
-                continue;
-            }
-            if ($name === '' || $employeeId === '') {
-                throw new RuntimeException('Nama/NIK kosong pada baris '.($index + 2).'.');
-            }
-
-            $employees[] = [
-                'name' => $name,
-                'employee_id' => $employeeId,
-                'email' => trim($row[$headers['email'] ?? ''] ?? ''),
-                'department' => trim($row[$headers['bagian_unit']] ?? '') ?: 'Belum ditentukan',
-                'position' => trim($row[$headers['tugas_baru'] ?? ''] ?? '') ?: trim($row[$headers['jabatanstatistik']] ?? '') ?: 'Pegawai',
-                'workforce_group' => trim($row[$headers['medis_nakes_non']] ?? ''),
-                'base_salary' => max(0, (int) preg_replace('/\D/', '', $row[$headers['nilai_upah_gaji']] ?? '0')),
-            ];
-        }
-
-        return $employees;
-    }
-
-    private function categoryFor(array $employee): string
-    {
-        $description = Str::lower($employee['position'].' '.$employee['name']);
-        if (Str::contains($description, 'perawat')) {
-            return 'Perawat';
-        }
-        if (Str::contains($description, 'bidan')) {
-            return 'Bidan';
-        }
-        if (Str::lower($employee['workforce_group']) === 'medis') {
-            return 'Dokter';
-        }
-        if (Str::contains(Str::lower($employee['workforce_group']), 'non')) {
-            return 'Non Medis';
-        }
-
-        return 'Tenaga Kesehatan Lain';
-    }
-
-    private function availableEmail(string $sourceEmail, string $employeeId, ?int $currentUserId): string
-    {
-        $email = strtolower(trim($sourceEmail));
-        if (filter_var($email, FILTER_VALIDATE_EMAIL)
-            && ! User::withoutGlobalScopes()->where('email', $email)->when($currentUserId, fn ($query) => $query->whereKeyNot($currentUserId))->exists()) {
-            return $email;
-        }
-
-        $local = preg_replace('/[^a-z0-9._-]/i', '', $employeeId) ?: Str::random(16);
-        $candidate = strtolower($local).'@pegawai.rsud.local';
-        $suffix = 1;
-        while (User::withoutGlobalScopes()->where('email', $candidate)->when($currentUserId, fn ($query) => $query->whereKeyNot($currentUserId))->exists()) {
-            $candidate = strtolower($local).'-'.$suffix.'@pegawai.rsud.local';
-            $suffix++;
-        }
-
-        return $candidate;
-    }
-
-    private function normalizeHeader(string $header): string
-    {
-        return trim(preg_replace('/[^a-z0-9]+/', '_', Str::lower($header)), '_');
-    }
-
-    /** @return array<int, array<string, string>> */
-    private function readFirstWorksheet(string $path): array
-    {
-        $zip = new ZipArchive;
-        if ($zip->open($path) !== true) {
-            throw new RuntimeException('Berkas XLSX tidak dapat dibuka.');
-        }
-
-        try {
-            $sharedStrings = $this->sharedStrings($zip);
-            $workbook = $this->xml($zip, 'xl/workbook.xml');
-            $relationships = $this->xml($zip, 'xl/_rels/workbook.xml.rels');
-            $targets = [];
-            foreach ($relationships->Relationship as $relationship) {
-                $targets[(string) $relationship['Id']] = 'xl/'.ltrim((string) $relationship['Target'], '/');
-            }
-
-            $sheet = $workbook->sheets->sheet[0] ?? null;
-            if (! $sheet) {
-                throw new RuntimeException('Worksheet tidak ditemukan.');
-            }
-            $relationAttributes = $sheet->attributes('http://schemas.openxmlformats.org/officeDocument/2006/relationships');
-            $sheetPath = $targets[(string) $relationAttributes['id']] ?? null;
-            if (! $sheetPath) {
-                throw new RuntimeException('Relasi worksheet tidak valid.');
-            }
-
-            $sheetXml = $this->xml($zip, $sheetPath);
-            $rows = [];
-            foreach ($sheetXml->sheetData->row as $row) {
-                $values = [];
-                foreach ($row->c as $cell) {
-                    $column = preg_replace('/\d+/', '', (string) $cell['r']);
-                    $type = (string) $cell['t'];
-                    if ($type === 'inlineStr') {
-                        $parts = $cell->xpath('.//*[local-name()="t"]');
-                        $value = implode('', array_map(static fn ($part) => (string) $part, $parts));
-                    } else {
-                        $value = (string) $cell->v;
-                        if ($type === 's') {
-                            $value = $sharedStrings[(int) $value] ?? '';
-                        }
-                    }
-                    $values[$column] = $value;
-                }
-                $rows[] = $values;
-            }
-
-            return $rows;
-        } finally {
-            $zip->close();
-        }
-    }
-
-    /** @return array<int, string> */
-    private function sharedStrings(ZipArchive $zip): array
-    {
-        if ($zip->locateName('xl/sharedStrings.xml') === false) {
-            return [];
-        }
-
-        $strings = [];
-        foreach ($this->xml($zip, 'xl/sharedStrings.xml')->si as $item) {
-            $parts = $item->xpath('.//*[local-name()="t"]');
-            $strings[] = implode('', array_map(static fn ($part) => (string) $part, $parts));
-        }
-
-        return $strings;
-    }
-
-    private function xml(ZipArchive $zip, string $name): SimpleXMLElement
-    {
-        $content = $zip->getFromName($name);
-        if ($content === false) {
-            throw new RuntimeException("Bagian XLSX tidak ditemukan: {$name}");
-        }
-        $xml = simplexml_load_string($content);
-        if ($xml === false) {
-            throw new RuntimeException("XML XLSX tidak valid: {$name}");
-        }
-
-        return $xml;
     }
 }

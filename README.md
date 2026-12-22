@@ -23,41 +23,31 @@ Pegawai dapat masuk menggunakan email atau ID pegawai. Karena aplikasi hanya unt
 
 Pegawai dapat dibuat langsung oleh administrator atau mendaftar menggunakan kode undangan instansi. Tidak ada registrasi instansi baru.
 
-Pegawai hasil impor dapat masuk menggunakan NIK dan kata sandi awal `password`. Ganti kata sandi awal sebelum aplikasi digunakan di produksi.
+Pegawai hasil impor dapat masuk menggunakan NIK/KTP dan kata sandi awal `presensi`. Ganti kata sandi awal sebelum aplikasi digunakan di produksi.
 
-## Impor database SIK lama
+## Sumber resmi pegawai lokal
 
-Halaman **Data Pegawai** dapat membaca langsung seluruh pegawai yang terdaftar pada
-`barcode` dengan mengaktifkan `SIK_EMPLOYEE_DIRECTORY=true` di `.env`. Atur koneksi
-`LEGACY_DB_HOST`, `LEGACY_DB_PORT`, `LEGACY_DB_DATABASE`, `LEGACY_DB_USERNAME`, dan
-`LEGACY_DB_PASSWORD` sesuai server SIK, lalu jalankan `php artisan config:clear`.
-Data dibaca melalui `barcode.id = pegawai.id`, dengan nama departemen dari
-`departemen`. Pencarian dan paginasi dilakukan pada database SIK.
+Aplikasi berdiri sendiri menggunakan database presensi_rsud, tanpa koneksi SIK.
+Data Excel resmi disimpan di tabel pegawai; akun users terhubung melalui pegawai_id.
+Username pegawai adalah NIK/KTP yang tercatat dan password awal `presensi`.
+Notifikasi mengganti password tidak menghalangi presensi.
 
-Akun presensi dicocokkan melalui `pegawai.nik = users.employee_id` untuk menampilkan
-shift, kategori, dan foto wajah serta tautan edit akun. Pegawai tanpa akun lokal
-ditandai **Belum memiliki akun presensi**. Halaman ini tidak membuat akun otomatis
-atau menulis ke database SIK. Jika SIK tidak tersedia, halaman menampilkan pesan
-koneksi gagal. Nonaktifkan opsi tersebut untuk kembali ke daftar akun lokal.
+Periksa Excel: `php artisan employees:import-xlsx "path.xlsx" --dry-run`.
+Impor pertama: `php artisan employees:import-xlsx "path.xlsx"`.
+Penggantian resmi: tambahkan `--replace`. Perintah mencadangkan seluruh database
+ke storage/app/private/backups dan mengarsipkan Excel di storage/app/private/imports.
+Administrator, lokasi, master shift, dan pengaturan dipertahankan. Akun pegawai lama
+beserta data terkait diganti; berkas foto lama tetap tersedia untuk pemulihan.
+Penggantian dibatalkan bila terdapat slip gaji lama. Impor ulang tidak boleh dipakai
+untuk pembaruan rutin karena mengganti akun dan password.
 
-Untuk membuat ulang seluruh akun pegawai dari sumber barcode, periksa dengan
-`php artisan employees:rebuild-from-sik`. Tambahkan `--execute --password=...`
-untuk menjalankan penghapusan akun pegawai lama beserta data terkait dan berkas
-foto lama, lalu membuat akun baru. Administrator dipertahankan. Semua pegawai
-yang mempunyai barcode dimasukkan, termasuk status SIK nonaktif. Akun baru memakai
-NIK SIK dan email internal `sik-{id}@pegawai.rsud.local`; kategori awal Pegawai,
-kantor aktif pertama, shift belum ditetapkan, dan foto wajah kosong. Pegawai memilih
-shift sesuai kategorinya saat presensi masuk. Foto baru diperlukan hanya jika
-verifikasi wajah aktif. Perintah dibatalkan jika identitas
-sumber tidak valid atau ada slip gaji terkait akun lama.
-
-Atur `LEGACY_DB_*` di `.env`, lalu jalankan:
-
-```bash
-php artisan attendance:import-legacy
-```
-
-Perintah ini hanya membaca tabel SIK dan dapat dijalankan ulang dengan aman. Pegawai aktif, shift, identitas instansi, dan riwayat presensi dipindahkan ke database Laravel.
+NIK dengan panjang salah tetap dapat digunakan untuk login sementara dan ditandai untuk koreksi.
+Akun tanpa NIK tetap belum aktif.
+Admin memperbaikinya melalui Data Pegawai. Apostrof penanda teks Excel dibuang;
+digit tidak ditambah, dipotong, atau ditebak. Nilai asli tersimpan di data_sumber.
+Pemetaan jabatan ke kelompok di Pengaturan Shift dapat dikoreksi administrator.
+Shift dipilih saat masuk dan dikunci sampai pulang, termasuk shift malam.
+EMPLOYEE_OFFICIAL_ONLY=true menutup pendaftaran mandiri; admin mengelola sumber resmi.
 
 ## Verifikasi wajah
 
@@ -113,4 +103,4 @@ catatan masuk tanpa jam pulang; ini juga dapat mencakup pegawai yang masih beker
 
 Ubah `latitude`, `longitude`, dan `radius_meters` pada tabel `offices`. Browser hanya mengizinkan kamera/GPS pada HTTPS atau localhost. Untuk smartphone di jaringan lokal, aktifkan HTTPS pada virtual host Laragon.
 
-Aplikasi lama disimpan di folder `legacy/` agar tetap dapat dijadikan referensi saat impor data lama.
+Folder arsip aplikasi lama tidak digunakan oleh aplikasi presensi.

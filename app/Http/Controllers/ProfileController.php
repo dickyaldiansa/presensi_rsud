@@ -37,7 +37,7 @@ class ProfileController extends Controller
         $binary = base64_decode(substr($data['photo'], strpos($data['photo'], ',') + 1), true);
         $dimensions = $binary === false ? false : @getimagesizefromstring($binary);
         if (! $dimensions || strlen($binary) > 5 * 1024 * 1024 || $dimensions[0] < 300 || $dimensions[1] < 300) {
-            throw ValidationException::withMessages(['photo' => 'Foto harus valid, minimal 300 × 300 piksel, dan maksimal 5 MB.']);
+            throw ValidationException::withMessages(['photo' => 'Foto harus valid, minimal 300 Ã— 300 piksel, dan maksimal 5 MB.']);
         }
 
         $extension = $matches[1] === 'png' ? 'png' : 'jpg';
@@ -58,7 +58,7 @@ class ProfileController extends Controller
             'password.different' => 'Kata sandi baru harus berbeda dari kata sandi saat ini.',
         ]);
 
-        $request->user()->update(['password' => $data['password']]);
+        $request->user()->update(['password' => $data['password'], 'uses_default_password' => false]);
         $request->session()->regenerate();
 
         return redirect()->route('profile.edit')->with('success', 'Kata sandi berhasil diperbarui.');

@@ -117,7 +117,10 @@
         <div class="content">
             @if(session('success')) <div class="alert success">✓ {{ session('success') }}</div> @endif
             @if($errors->any()) <div class="alert error"><strong>Permintaan belum dapat diproses.</strong><span>{{ $errors->first() }}</span></div> @endif
-            @yield('content')
+            @if(!auth()->user()->is_admin && auth()->user()->uses_default_password)
+<div class="alert" role="status">Anda masih menggunakan kata sandi awal. Untuk keamanan akun, <a href="{{ route('profile.edit') }}">ganti kata sandi melalui Profil</a>. Anda tetap dapat melakukan presensi.</div>
+@endif
+@yield('content')
         </div>
         <footer class="rsud-page-footer"><span>Presensi pegawai &middot; {{ $institution->name }}</span><span>Aplikasi internal kepegawaian</span></footer>
     </main>

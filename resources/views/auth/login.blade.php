@@ -30,11 +30,11 @@
             <span class="institution-logo-shell">@if($institution->logo_path)<img src="{{ asset('storage/'.$institution->logo_path) }}" alt="Logo {{ $institution->name }}">@else<img src="{{ asset('images/logo-rsud-embung-fatimah.png') }}" alt="Logo {{ $institution->name }}">@endif</span>
             <span class="institution-brand-copy"><strong>Presensi Pegawai</strong><small>{{ $institution->name }}</small></span>
         </div>
-        <span class="eyebrow">AKUN PEGAWAI</span><h2>Masuk ke presensi</h2><p>Silakan gunakan NIK atau email yang terdaftar.</p>
+        <span class="eyebrow">AKUN PEGAWAI</span><h2>Masuk ke presensi</h2><p>Pegawai menggunakan nomor KTP. Administrator dapat menggunakan email.</p>
         @if(session('success'))<div class="alert success">{{ session('success') }}</div>@endif
         <form method="post" action="{{ route('login.store') }}" data-loading-form>@csrf
-            <label>ID pegawai atau email
-                <div class="login-input"><i>@</i><input id="login-identity" type="text" name="login" value="{{ old('login') }}" placeholder="Masukkan ID pegawai atau email" required autofocus autocomplete="username"></div>
+            <label>NIK / nomor KTP atau email admin
+                <div class="login-input"><i>@</i><input id="login-identity" type="text" name="login" value="{{ old('login') }}" placeholder="Masukkan NIK / nomor KTP atau email admin" required autofocus autocomplete="username"></div>
                 @error('login')<small class="field-error">{{ $message }}</small>@enderror
             </label>
             <label>Kata sandi
@@ -47,7 +47,7 @@
         </form>
 
         <div class="registration-choice">
-            <a href="{{ route('employee-register') }}"><span>＋</span><div><strong>Pendaftaran pegawai</strong><small>Daftar langsung dan tunggu persetujuan administrator</small></div><b>→</b></a>
+@unless(config('employees.official_only'))            <a href="{{ route('employee-register') }}"><span>＋</span><div><strong>Pendaftaran pegawai</strong><small>Daftar langsung dan tunggu persetujuan administrator</small></div><b>→</b></a>@endunless
         </div>
 
         @if(config('app.demo_mode'))

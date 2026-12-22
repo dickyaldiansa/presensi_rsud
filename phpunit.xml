@@ -19,6 +19,7 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <env name="EMPLOYEE_OFFICIAL_ONLY" value="false"/>
         <env name="APP_URL" value="http://localhost"/>
         <env name="ASSET_URL" value=""/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>

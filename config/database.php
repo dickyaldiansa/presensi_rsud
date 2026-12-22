@@ -19,8 +19,6 @@ return [
 
     'default' => env('DB_CONNECTION', 'sqlite'),
 
-    'sik_employee_directory' => env('SIK_EMPLOYEE_DIRECTORY', false),
-
     /*
     |--------------------------------------------------------------------------
     | Database Connections
@@ -33,21 +31,6 @@ return [
     */
 
     'connections' => [
-
-        'legacy' => [
-            'driver' => 'mysql',
-            'host' => env('LEGACY_DB_HOST', '127.0.0.1'),
-            'port' => env('LEGACY_DB_PORT', '3306'),
-            'database' => env('LEGACY_DB_DATABASE', 'sik'),
-            'username' => env('LEGACY_DB_USERNAME', 'root'),
-            'password' => env('LEGACY_DB_PASSWORD', ''),
-            'unix_socket' => env('LEGACY_DB_SOCKET', ''),
-            'charset' => 'latin1',
-            'collation' => 'latin1_swedish_ci',
-            'prefix' => '',
-            'strict' => false,
-            'options' => extension_loaded('pdo_mysql') ? [PDO::ATTR_TIMEOUT => 5] : [],
-        ],
 
         'sqlite' => [
             'driver' => 'sqlite',

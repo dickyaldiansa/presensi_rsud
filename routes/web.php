@@ -94,6 +94,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/cuti-izin/{leaveRequest}/setujui', [LeaveApprovalController::class, 'approve'])->name('leave-requests.approve');
         Route::put('/cuti-izin/{leaveRequest}/tolak', [LeaveApprovalController::class, 'reject'])->name('leave-requests.reject');
         Route::get('/pengaturan-shift', [ShiftController::class, 'index'])->name('shifts.index');
+        Route::put('/pengaturan-shift/kelompok-jabatan', [ShiftController::class, 'updateMappings'])->name('shifts.mappings.update');
         Route::post('/pengaturan-shift', [ShiftController::class, 'store'])->name('shifts.store');
         Route::put('/pengaturan-shift', [ShiftController::class, 'update'])->name('shifts.update');
         Route::delete('/pengaturan-shift/{shift}', [ShiftController::class, 'destroy'])->name('shifts.destroy');

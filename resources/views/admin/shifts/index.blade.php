@@ -2,6 +2,20 @@
 @section('title', 'Pengaturan Shift')
 @section('heading', 'Pengaturan shift kerja')
 @section('content')
+@if($mappings->isNotEmpty())
+<section class="panel">
+    <div class="panel-head"><h3>Pemetaan jabatan ke kelompok kerja</h3></div>
+    <p>Jabatan asli dipertahankan. Kelompok menentukan pilihan shift saat pegawai presensi.</p>
+    <form method="post" action="{{ route('admin.shifts.mappings.update') }}">@csrf @method('PUT')
+        <div class="report-table-wrap"><table class="report-table"><thead><tr><th>Jabatan</th><th>Kelompok kerja</th></tr></thead><tbody>
+        @foreach($mappings as $mapping)
+        <tr><td>{{ $mapping->jabatan }}</td><td><select name="mappings[{{ $mapping->id }}]"><option value="">Belum dipetakan</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(old('mappings.'.$mapping->id, $mapping->employee_category_id)==$category->id)>{{ $category->name }}</option>@endforeach</select></td></tr>
+        @endforeach
+        </tbody></table></div>
+        <button class="btn primary" type="submit">Simpan Pemetaan Jabatan</button>
+    </form>
+</section>
+@endif
 <section class="panel shift-settings-panel">
     <div class="panel-head"><div><span class="eyebrow">JADWAL KERJA</span><h3>Kelola shift dan jam kerja</h3></div><button class="btn primary" type="button" onclick="document.getElementById('new-shift').showModal()">＋ Tambah Shift</button></div>
     <p class="settings-intro">Nama, jam kerja, dan toleransi dapat disesuaikan. Perubahan berlaku untuk seluruh pegawai yang menggunakan shift tersebut.</p>

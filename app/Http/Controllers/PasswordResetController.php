@@ -40,6 +40,7 @@ class PasswordResetController extends Controller
         $status = Password::reset($data, function (User $user, string $password): void {
             $user->forceFill([
                 'password' => $password,
+                'uses_default_password' => false,
                 'remember_token' => Str::random(60),
             ])->save();
             event(new PasswordReset($user));

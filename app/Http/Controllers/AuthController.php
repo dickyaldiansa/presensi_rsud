@@ -24,6 +24,11 @@ class AuthController extends Controller
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             return back()->withErrors(['login' => 'ID pegawai/email atau kata sandi tidak sesuai.'])->onlyInput('login');
         }
+        if (config('employees.official_only') && ! Auth::user()->is_admin
+            && ! Auth::user()->pegawai) {
+            Auth::logout();
+            throw ValidationException::withMessages(['login' => 'Data pegawai resmi belum lengkap. Hubungi administrator.']);
+        }
         if (Auth::user()->account_status !== 'active') {
             $status = Auth::user()->account_status;
             Auth::logout();

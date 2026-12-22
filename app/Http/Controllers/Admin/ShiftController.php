@@ -18,7 +18,32 @@ class ShiftController extends Controller
         $shifts = Shift::with('employeeCategory')->withCount(['users', 'attendances'])->orderBy('employee_category_id')->orderBy('id')->get();
         $categories = EmployeeCategory::orderBy('name')->get();
 
-        return view('admin.shifts.index', compact('shifts', 'categories'));
+        $mappings = DB::table('jabatan_kelompok')->orderBy('jabatan')->get();
+
+        return view('admin.shifts.index', compact('shifts', 'categories', 'mappings'));
+    }
+
+    public function updateMappings(Request $request)
+    {
+        $data = $request->validate([
+            'mappings' => ['required', 'array'],
+            'mappings.*' => ['nullable', Rule::exists('employee_categories', 'id')],
+        ]);
+        DB::transaction(function () use ($data) {
+            foreach ($data['mappings'] as $id => $categoryId) {
+                $mapping = DB::table('jabatan_kelompok')->where('id', $id)->first();
+                abort_unless($mapping, 422);
+                $categoryId = $categoryId ?: null;
+                DB::table('jabatan_kelompok')->where('id', $id)->update(['employee_category_id' => $categoryId, 'updated_at' => now()]);
+                $pegawaiIds = DB::table('pegawai')->where('jabatan', $mapping->jabatan)->pluck('id');
+                DB::table('pegawai')->whereIn('id', $pegawaiIds)->update(['employee_category_id' => $categoryId, 'updated_at' => now()]);
+                // Pilihan berikutnya mengikuti kelompok baru; presensi yang sudah masuk tetap memakai shift tersimpan.
+                DB::table('users')->where('is_admin', false)->whereIn('pegawai_id', $pegawaiIds)->update(['employee_category_id' => $categoryId, 'shift_id' => null, 'updated_at' => now()]);
+            }
+            AuditLog::record('employees.job_mappings_updated', null, 'Pemetaan jabatan ke kelompok diperbarui.');
+        });
+
+        return back()->with('success', 'Pemetaan jabatan dan kelompok pegawai diperbarui.');
     }
 
     public function store(Request $request)
