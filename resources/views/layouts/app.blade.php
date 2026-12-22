@@ -31,11 +31,14 @@
     <link rel="stylesheet" href="{{ asset('css/rsud-theme.css') }}?v=20261209-1">
     <link rel="stylesheet" href="{{ asset('css/rsud-workspace.css') }}?v=20261209-6">
     <link rel="stylesheet" href="{{ asset('css/monthly-attendance.css') }}?v=20261209-1">
+    <link rel="stylesheet" href="{{ asset('css/lkh.css') }}?v=20261222-1">
+    <link rel="stylesheet" href="{{ asset('css/biodata.css') }}?v=20261222-1">
 </head>
 <body class="rsud-app">
 <div class="app-shell">
     <aside class="sidebar {{ auth()->user()->is_admin ? 'sidebar-admin' : 'sidebar-employee' }}">
         <svg class="sidebar-icon-defs" aria-hidden="true"><defs>
+            <symbol id="i-document" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 12h8M8 16h8"/></symbol>
             <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10M9 20v-6h6v6"/></symbol>
             <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
             <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
@@ -69,6 +72,7 @@
                 <a class="{{ request()->routeIs('admin.registrations.*') ? 'active' : '' }}" data-label="Pendaftaran Pegawai" href="{{ route('admin.registrations.index') }}"><svg><use href="#i-user-plus"/></svg><span>Pendaftaran Pegawai</span>@if($pendingRegistrationCount)<b class="nav-count">{{ $pendingRegistrationCount }}</b>@endif</a>
                 <a class="{{ request()->routeIs('admin.payroll.*') ? 'active' : '' }}" data-label="Payroll" href="{{ route('admin.payroll.index') }}"><svg><use href="#i-wallet"/></svg><span>Payroll</span></a>
                 <a class="{{ request()->routeIs('admin.leave-requests.*') ? 'active' : '' }}" data-label="Cuti & Izin" href="{{ route('admin.leave-requests.index') }}"><svg><use href="#i-calendar"/></svg><span>Cuti & Izin</span>@if($pendingLeaveCount+$pendingPermissionCount)<b class="nav-count">{{ $pendingLeaveCount+$pendingPermissionCount }}</b>@endif</a>
+                <a class="{{ request()->routeIs('admin.lkh.*') ? 'active' : '' }}" data-label="Persetujuan LKH" href="{{ route('admin.lkh.index') }}"><svg><use href="#i-document"/></svg><span>Persetujuan LKH</span>@if($pendingLkhCount)<b class="nav-count">{{ $pendingLkhCount }}</b>@endif</a>
                 <a class="{{ request()->routeIs('admin.shifts.*') ? 'active' : '' }}" data-label="Pengaturan Shift" href="{{ route('admin.shifts.index') }}"><svg><use href="#i-clock"/></svg><span>Pengaturan Shift</span></a>
                 <a class="{{ request()->routeIs('admin.offices.*') ? 'active' : '' }}" data-label="Lokasi GPS" href="{{ route('admin.offices.index') }}"><svg><use href="#i-map"/></svg><span>Lokasi GPS</span></a>
                 <a class="{{ request()->routeIs('messages.*') ? 'active' : '' }}" data-label="Pesan" href="{{ route('messages.index') }}"><svg><use href="#i-mail"/></svg><span>Pesan</span>@if($unreadMessageCount)<b class="nav-count">{{ $unreadMessageCount }}</b>@endif</a>
@@ -85,11 +89,13 @@
                 <a class="{{ request()->routeIs('dashboard') ? 'active' : '' }}" data-label="Ringkasan" href="{{ route('dashboard') }}"><svg><use href="#i-home"/></svg><span>Ringkasan</span></a>
                 <a class="nav-primary-action {{ request()->routeIs('attendance.create') ? 'active' : '' }}" data-label="Ambil Presensi" href="{{ route('attendance.create') }}"><svg><use href="#i-camera"/></svg><span>Ambil Presensi</span></a>
                 <a class="{{ request()->routeIs('attendance.history') ? 'active' : '' }}" data-label="Riwayat Presensi" href="{{ route('attendance.history') }}"><svg><use href="#i-history"/></svg><span>Riwayat Presensi</span></a>
+                <a class="{{ request()->routeIs('lkh.*') ? 'active' : '' }}" data-label="LKH" href="{{ route('lkh.index') }}"><svg><use href="#i-document"/></svg><span>LKH</span></a>
                 <a class="{{ request()->routeIs('payroll.*') ? 'active' : '' }}" data-label="Slip Gaji" href="{{ route('payroll.index') }}"><svg><use href="#i-wallet"/></svg><span>Slip Gaji</span></a>
                 <a class="{{ request()->routeIs('leave-requests.*') ? 'active' : '' }}" data-label="Cuti & Izin" href="{{ route('leave-requests.index') }}"><svg><use href="#i-calendar"/></svg><span>Cuti & Izin</span></a>
                 <a class="{{ request()->routeIs('messages.*') ? 'active' : '' }}" data-label="Pesan" href="{{ route('messages.index') }}"><svg><use href="#i-mail"/></svg><span>Pesan</span>@if($unreadMessageCount)<b class="nav-count">{{ $unreadMessageCount }}</b>@endif</a>
             </div>
             <div class="nav-group"><span class="nav-group-title">Akun</span>
+                <a class="{{ request()->routeIs('biodata.*') ? 'active' : '' }}" data-label="Biodata & Berkas" href="{{ route('biodata.edit') }}"><svg><use href="#i-document"/></svg><span>Biodata &amp; Berkas</span></a>
                 <a class="{{ request()->routeIs('profile.*') ? 'active' : '' }}" data-label="{{ $institution->verify_face ? 'Profil & Foto Wajah' : 'Profil Saya' }}" href="{{ route('profile.edit') }}"><svg><use href="#i-user"/></svg><span>{{ $institution->verify_face ? 'Profil & Foto Wajah' : 'Profil Saya' }}</span></a>
                 <a class="{{ request()->routeIs('security.*') ? 'active' : '' }}" data-label="Keamanan Akun" href="{{ route('security.index') }}"><svg><use href="#i-shield"/></svg><span>Keamanan Akun</span></a>
             </div>
@@ -118,7 +124,7 @@
             @if(session('success')) <div class="alert success">✓ {{ session('success') }}</div> @endif
             @if($errors->any()) <div class="alert error"><strong>Permintaan belum dapat diproses.</strong><span>{{ $errors->first() }}</span></div> @endif
             @if(!auth()->user()->is_admin && auth()->user()->uses_default_password)
-<div class="alert" role="status">Anda masih menggunakan kata sandi awal. Untuk keamanan akun, <a href="{{ route('profile.edit') }}">ganti kata sandi melalui Profil</a>. Anda tetap dapat melakukan presensi.</div>
+<div class="alert password-reminder" role="status">Anda masih menggunakan kata sandi awal. Untuk keamanan akun, <a href="{{ route('profile.edit') }}">ganti kata sandi melalui Profil</a>. Anda tetap dapat melakukan presensi.</div>
 @endif
 @yield('content')
         </div>
@@ -130,12 +136,14 @@
     <a @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}"><b><svg aria-hidden="true"><use href="#i-home"/></svg></b><span>Dashboard</span></a>
     <a @if(request()->routeIs('admin.reports.*')) aria-current="page" @endif class="{{ request()->routeIs('admin.reports.*') ? 'active' : '' }}" href="{{ route('admin.reports.attendance') }}"><b><svg aria-hidden="true"><use href="#i-chart"/></svg></b><span>Laporan</span></a>
     <a @if(request()->routeIs('admin.employees.*')) aria-current="page" @endif class="{{ request()->routeIs('admin.employees.*') ? 'active' : '' }}" href="{{ route('admin.employees.index') }}"><b><svg aria-hidden="true"><use href="#i-users"/></svg></b><span>Pegawai</span></a>
+    <a @if(request()->routeIs('admin.lkh.*')) aria-current="page" @endif class="{{ request()->routeIs('admin.lkh.*') ? 'active' : '' }}" href="{{ route('admin.lkh.index') }}"><b><svg aria-hidden="true"><use href="#i-document"/></svg></b><span>LKH @if($pendingLkhCount)({{ $pendingLkhCount }})@endif</span></a>
     <a @if(request()->routeIs('admin.leave-requests.*')) aria-current="page" @endif class="{{ request()->routeIs('admin.leave-requests.*') ? 'active' : '' }}" href="{{ route('admin.leave-requests.index') }}"><b><svg aria-hidden="true"><use href="#i-calendar"/></svg></b><span>Cuti/Izin</span></a>
     <a @if(request()->routeIs('messages.*')) aria-current="page" @endif class="{{ request()->routeIs('messages.*') ? 'active' : '' }}" href="{{ route('messages.index') }}"><b><svg aria-hidden="true"><use href="#i-mail"/></svg></b><span>Pesan @if($unreadMessageCount)({{ $unreadMessageCount }})@endif</span></a>
     @else
     <a @if(request()->routeIs('dashboard')) aria-current="page" @endif class="{{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><b><svg aria-hidden="true"><use href="#i-home"/></svg></b><span>Beranda</span></a>
     <a @if(request()->routeIs('attendance.history')) aria-current="page" @endif class="{{ request()->routeIs('attendance.history') ? 'active' : '' }}" href="{{ route('attendance.history') }}"><b><svg aria-hidden="true"><use href="#i-history"/></svg></b><span>Riwayat</span></a>
     <a class="capture {{ request()->routeIs('attendance.create') ? 'active' : '' }}" href="{{ route('attendance.create') }}"><b><svg aria-hidden="true"><use href="#i-camera"/></svg></b><span>Presensi</span></a>
+    <a @if(request()->routeIs('lkh.*')) aria-current="page" @endif class="{{ request()->routeIs('lkh.*') ? 'active' : '' }}" href="{{ route('lkh.index') }}"><b><svg aria-hidden="true"><use href="#i-document"/></svg></b><span>LKH</span></a>
     <a @if(request()->routeIs('leave-requests.*')) aria-current="page" @endif class="{{ request()->routeIs('leave-requests.*') ? 'active' : '' }}" href="{{ route('leave-requests.index') }}"><b><svg aria-hidden="true"><use href="#i-calendar"/></svg></b><span>Cuti/Izin</span></a>
     <a @if(request()->routeIs('messages.*')) aria-current="page" @endif class="{{ request()->routeIs('messages.*') ? 'active' : '' }}" href="{{ route('messages.index') }}"><b><svg aria-hidden="true"><use href="#i-mail"/></svg></b><span>Pesan @if($unreadMessageCount)({{ $unreadMessageCount }})@endif</span></a>
     @endif

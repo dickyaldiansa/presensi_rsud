@@ -2,6 +2,7 @@
 @section('title', $institution->verify_face ? 'Profil & Wajah' : 'Profil Pegawai')
 @section('heading', 'Profil pegawai')
 @section('content')
+<section class="panel bio-shortcut"><div class="panel-head"><div><span class="eyebrow">DATA DIRI & DOKUMEN</span><h3>Biodata dan berkas kepegawaian</h3></div><a class="btn secondary" href="{{ route('biodata.edit') }}">Buka Biodata &amp; Berkas &rarr;</a></div><p class="bio-muted">Perbarui alamat dan kontak, serta unggah KTP, ijazah, transkrip nilai, dan berkas lainnya.</p></section>
 <div class="profile-grid {{ !$institution->verify_face ? 'profile-without-face' : '' }}">
     <div class="profile-side">
         <section class="profile-card">

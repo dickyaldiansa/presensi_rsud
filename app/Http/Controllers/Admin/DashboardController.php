@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\FacePhotoRequest;
 use App\Models\LeaveRequest;
+use App\Models\LkhReport;
 use App\Models\User;
 use App\Services\AttendancePolicy;
 
@@ -45,6 +46,7 @@ class DashboardController extends Controller
             'pendingFacePhotos' => FacePhotoRequest::where('status', 'pending')->count(),
             'pendingLeaveOnly' => LeaveRequest::where('status', 'pending')->where('type', 'leave')->count(),
             'pendingPermissionOnly' => LeaveRequest::where('status', 'pending')->where('type', 'permission')->count(),
+            'pendingLkhReports' => LkhReport::where('status', 'pending')->count(),
             'days' => $days, 'maxChart' => $maxChart, 'departments' => $departments,
             'recent' => Attendance::with('user')->latest('check_in_at')->limit(6)->get(),
         ]);

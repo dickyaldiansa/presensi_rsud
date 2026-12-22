@@ -2,6 +2,7 @@
 @section('title', 'Edit Pegawai')
 @section('heading', 'Perbarui data pegawai')
 @section('content')
+<section class="panel bio-shortcut"><div class="panel-head"><h3>Biodata dan berkas kepegawaian</h3><a class="btn secondary" href="{{ route('admin.employees.biodata', $employee) }}">Lihat Biodata &amp; Berkas &rarr;</a></div></section>
 @if($employee->pendingFacePhotoRequest)
 <section class="panel face-review-panel">
     <div class="panel-head"><div><span class="eyebrow">VALIDASI BIOMETRIK</span><h3>Pengajuan foto wajah menunggu pemeriksaan</h3></div><span class="face-pending">Menunggu validasi</span></div>
@@ -36,6 +37,11 @@
         @if($errors->any())<div class="alert error">{{ $errors->first() }}</div>@endif
         <form method="post" action="{{ route('admin.employees.update',$employee) }}" class="register-form">@csrf @method('PUT')
             <label>Nama lengkap<input name="name" value="{{ old('name',$employee->name) }}" required></label><label>NIK / Nomor KTP<input name="employee_id" value="{{ old('employee_id',$employee->employee_id ?? $employee->pegawai?->no_ktp) }}" required></label>
+            @if($employee->pegawai)
+            <label>Tempat lahir<input name="tempat_lahir" value="{{ old('tempat_lahir', $employee->pegawai->tempat_lahir) }}" maxlength="255"></label>
+            <label>Tanggal lahir<input type="date" name="tanggal_lahir" value="{{ old('tanggal_lahir', $employee->pegawai->tanggal_lahir?->format('Y-m-d')) }}" max="{{ today()->toDateString() }}"></label>
+            <label class="span-2">Pendidikan<input name="pendidikan" value="{{ old('pendidikan', $employee->pegawai->pendidikan) }}" maxlength="255"></label>
+            @endif
             <label>Email<input type="email" name="email" value="{{ old('email',$employee->email) }}" required></label><label>Jabatan<input name="position" value="{{ old('position',$employee->position) }}" required></label>
             <label>Kategori tenaga<select class="category-select" name="employee_category_id" required>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(old('employee_category_id',$employee->employee_category_id)==$category->id)>{{ $category->name }}</option>@endforeach</select></label>
             <label class="span-2">Departemen<input name="department" value="{{ old('department',$employee->department) }}" required></label>

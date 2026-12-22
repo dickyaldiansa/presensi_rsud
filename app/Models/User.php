@@ -91,6 +91,16 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(LeaveRequest::class);
     }
 
+    public function lkhReports()
+    {
+        return $this->hasMany(LkhReport::class);
+    }
+
+    public function employeeDocuments()
+    {
+        return $this->hasMany(EmployeeDocument::class);
+    }
+
     public function sentMessages()
     {
         return $this->hasMany(Message::class, 'sender_id');

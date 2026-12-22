@@ -104,3 +104,40 @@ catatan masuk tanpa jam pulang; ini juga dapat mencakup pegawai yang masih beker
 Ubah `latitude`, `longitude`, dan `radius_meters` pada tabel `offices`. Browser hanya mengizinkan kamera/GPS pada HTTPS atau localhost. Untuk smartphone di jaringan lokal, aktifkan HTTPS pada virtual host Laragon.
 
 Folder arsip aplikasi lama tidak digunakan oleh aplikasi presensi.
+
+## Lembar Kerja Harian (LKH)
+
+Menu LKH tersedia pada sidebar dan navigasi seluler pegawai. Pengajuan berisi tanggal
+harian, keterangan pekerjaan, dan satu dokumen PDF/DOC/DOCX maksimal 10 MB. Setiap
+pegawai hanya memiliki satu pengajuan per tanggal, tanpa menghalangi presensi.
+
+Administrator memeriksa melalui Persetujuan LKH, dengan filter nama/NIK, bulan, dan
+status. Jumlah pengajuan menunggu ditampilkan di sidebar dan dashboard admin.
+Persetujuan menyimpan nama pemeriksa serta waktunya dan mengunci pengajuan.
+Permintaan perbaikan wajib memiliki catatan. Pegawai mengirim versi baru melalui
+detail LKH; semua dokumen, keterangan, dan keputusan versi lama tetap tersimpan.
+Pemeriksaan admin dikaitkan ke versi tertentu untuk mencegah persetujuan halaman lama.
+
+Tabel `lkh_reports` menyimpan pengajuan per tanggal dan `lkh_revisions` menyimpan
+riwayatnya. Jalankan `php artisan migrate --force` setelah pembaruan. Dokumen berada
+di disk privat `storage/app/private/lkh-documents`, hanya diakses pemilik dan admin
+melalui route terautentikasi. PDF dapat dibuka di browser; Word diunduh.
+
+## Biodata dan berkas kepegawaian
+
+Menu Biodata & Berkas tersedia di bagian Akun dan melalui Profil Saya pada ponsel.
+Data identitas bersumber dari tabel pegawai yang sudah ada. Pegawai dapat langsung
+memperbarui alamat, nomor HP, dan email kontak, tanpa mengubah NIK, akun login,
+atau pengaturan kerja. Nama, NIK, tempat/tanggal lahir, dan pendidikan dikoreksi
+administrator melalui Edit Pegawai. Email kontak terpisah dari email akun login.
+
+Jenis berkas: KTP, ijazah, transkrip nilai, pas foto, dan berkas lainnya. Format
+PDF/JPG/PNG maksimal 10 MB, tanpa verifikasi administrator. KTP dan pas foto masing-masing
+satu berkas; ijazah, transkrip, dan lainnya mendukung beberapa dokumen. Penggantian
+langsung aktif; salinan lama dibersihkan sesudah transaksi pengganti berhasil.
+Status hanya Belum Diunggah atau Sudah Diunggah dan tidak menghalangi presensi.
+
+Jalankan migrasi untuk tabel employee_documents. Dokumen disimpan pada disk privat
+storage/app/private/employee-documents. Hanya pemilik dan admin yang dapat membuka
+atau mengunduhnya melalui route terautentikasi. Admin mengakses setiap biodata dan
+berkas dari Data Pegawai, tanpa tombol persetujuan atau perubahan dokumen pegawai.

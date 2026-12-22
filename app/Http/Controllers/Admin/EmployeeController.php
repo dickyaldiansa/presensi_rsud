@@ -9,6 +9,7 @@ use App\Models\Pegawai;
 use App\Models\Shift;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -89,6 +90,9 @@ class EmployeeController extends Controller
             'name' => ['required', 'string', 'max:100'],
             'employee_id' => ['required', 'string', 'max:30', Rule::unique('users')->ignore($employee->id)],
             'email' => ['required', 'email', 'max:120', Rule::unique('users')->ignore($employee->id)],
+            'tempat_lahir' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'tanggal_lahir' => ['sometimes', 'nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'pendidikan' => ['sometimes', 'nullable', 'string', 'max:255'],
             'department' => ['required', 'string', 'max:100'], 'position' => ['required', 'string', 'max:255'],
             'employee_category_id' => ['required', Rule::exists('employee_categories', 'id')],
             'office_id' => ['required', Rule::exists('offices', 'id')],
@@ -104,7 +108,7 @@ class EmployeeController extends Controller
         }
         DB::transaction(function () use ($employee, $data) {
             if ($employee->pegawai_id) {
-                $employee->pegawai->update([
+                $employee->pegawai->update(Arr::only($data, ['tempat_lahir', 'tanggal_lahir', 'pendidikan']) + [
                     'nama' => $data['name'], 'no_ktp' => $data['employee_id'], 'ktp_valid' => preg_match('/^[0-9]{16}$/D', $data['employee_id']) === 1,
                     'jabatan' => $data['position'], 'employee_category_id' => $data['employee_category_id'],
                 ]);
@@ -112,7 +116,7 @@ class EmployeeController extends Controller
                     $employee->account_status = 'active';
                 }
             }
-            $employee->fill($data);
+            $employee->fill(Arr::except($data, ['tempat_lahir', 'tanggal_lahir', 'pendidikan']));
             if (isset($data['password'])) {
                 $employee->uses_default_password = false;
             }

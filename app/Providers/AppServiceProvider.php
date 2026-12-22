@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\FacePhotoRequest;
 use App\Models\InstitutionSetting;
 use App\Models\LeaveRequest;
+use App\Models\LkhReport;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -43,7 +44,8 @@ class AppServiceProvider extends ServiceProvider
             $pendingLeaveCount = $user?->is_admin ? LeaveRequest::where('status', 'pending')->where('type', 'leave')->count() : 0;
             $pendingPermissionCount = $user?->is_admin ? LeaveRequest::where('status', 'pending')->where('type', 'permission')->count() : 0;
             $pendingRegistrationCount = $user?->is_admin ? User::where('is_admin', false)->where('account_status', 'pending')->count() : 0;
-            $view->with(compact('unreadMessageCount', 'pendingFaceCount', 'pendingLeaveCount', 'pendingPermissionCount', 'pendingRegistrationCount'));
+            $pendingLkhCount = $user?->is_admin ? LkhReport::where('status', 'pending')->count() : 0;
+            $view->with(compact('unreadMessageCount', 'pendingFaceCount', 'pendingLeaveCount', 'pendingPermissionCount', 'pendingRegistrationCount', 'pendingLkhCount'));
         });
     }
 }
