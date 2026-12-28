@@ -5,7 +5,7 @@
     <title>Masuk · Presensi {{ $institution->name }}</title><link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}"><link rel="stylesheet" href="{{ asset('css/login-demo.css') }}?v=20260813-3">
     <link rel="stylesheet" href="{{ asset('css/rsud-theme.css') }}?v=20261209-1">
-    <link rel="stylesheet" href="{{ asset('css/rsud-login.css') }}?v=20261228-1">
+    <link rel="stylesheet" href="{{ asset('css/rsud-login.css') }}?v=20261228-2">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/pwa-192.png') }}">
     <meta name="apple-mobile-web-app-capable" content="yes">

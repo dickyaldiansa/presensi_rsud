@@ -10,7 +10,7 @@ body.rsud-login {
     border-radius: 24px;
     background: #fff;
     box-shadow: 0 20px 70px #294c4010;
-    overflow: hidden;
+    overflow: visible;
     color: #293f43;
 }
 .rsud-login .login-visual {
@@ -20,6 +20,7 @@ body.rsud-login {
     gap: 56px;
     padding: 46px 42px 38px;
     border: 0;
+    border-radius: 23px 0 0 23px;
     background: #eaf1ec;
     color: #214f55;
 }
@@ -61,7 +62,7 @@ body.rsud-login {
 .rsud-caption-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .rsud-login-caption strong { display: block; font-size: 12px; font-weight: 600; }
 .rsud-login .rsud-login-caption p { margin: 5px 0 0; font-size: 11px; color: #6b8075; }
-.rsud-login .login-form-wrap { display: grid; align-items: center; min-height: 0; padding: 48px 52px 34px; background: #fff; border: 0; }
+.rsud-login .login-form-wrap { display: grid; align-items: center; min-height: 0; padding: 48px 52px 34px; background: #fff; border: 0; border-radius: 0 23px 23px 0; }
 .rsud-login .login-card { width: 100%; max-width: 390px; }
 .rsud-login .login-form-brand { display: none; }
 .rsud-login .login-card > .eyebrow { color: #8a968e; font-size: 10px; letter-spacing: 1.3px; font-weight: 600; }
@@ -115,13 +116,13 @@ body.rsud-login {
 }
 @media (max-width: 760px) {
     body.rsud-login { display: block; width: min(500px, calc(100% - 28px)); min-height: auto; margin: 18px auto; border-radius: 18px; }
-    .rsud-login .login-visual { display: flex; padding: 26px 28px 24px; gap: 22px; border-bottom: 1px solid #dfe7df; }
+    .rsud-login .login-visual { display: flex; padding: 26px 28px 24px; gap: 22px; border-bottom: 1px solid #dfe7df; border-radius: 17px 17px 0 0; }
     .rsud-login .institution-logo-shell { width: 164px; height: 55px; padding: 7px; border-radius: 8px; }
     .rsud-login .visual-copy .pill, .rsud-login .visual-copy > p, .rsud-login .visual-copy > small, .rsud-login .rsud-login-caption { display: none; }
     .rsud-login .visual-copy h1 { margin: 0; font-size: 30px; letter-spacing: -.8px; line-height: 1.25; }
     .rsud-login .visual-copy h1 br { display: none; }
     .rsud-login .visual-copy h1 em { display: block; }
-    .rsud-login .login-form-wrap { padding: 29px 27px 25px; }
+    .rsud-login .login-form-wrap { padding: 29px 27px 25px; border-radius: 0 0 17px 17px; }
     .rsud-login .login-card { max-width: none; }
     .rsud-login .login-card h2 { font-size: 25px; }
     .rsud-login .login-card > p { font-size: 12px; margin-bottom: 24px; }
