@@ -1,0 +1,16 @@
+{
+    "id": "./",
+    "name": "Presensi Pegawai",
+    "short_name": "Presensi",
+    "description": "Aplikasi presensi pegawai rumah sakit.",
+    "lang": "id",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#eef2ef",
+    "theme_color": "#076b80",
+    "icons": [
+        { "src": "images/pwa-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+        { "src": "images/pwa-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    ]
+}

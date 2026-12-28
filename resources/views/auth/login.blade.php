@@ -5,7 +5,12 @@
     <title>Masuk · Presensi {{ $institution->name }}</title><link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}"><link rel="stylesheet" href="{{ asset('css/login-demo.css') }}?v=20260813-3">
     <link rel="stylesheet" href="{{ asset('css/rsud-theme.css') }}?v=20261209-1">
-    <link rel="stylesheet" href="{{ asset('css/rsud-login.css') }}?v=20261209-2">
+    <link rel="stylesheet" href="{{ asset('css/rsud-login.css') }}?v=20261228-1">
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/pwa-192.png') }}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <script src="{{ asset('js/pwa-install.js') }}?v=20261228-1" defer></script>
 </head>
 <body class="login-page rsud-login">
 <section class="login-visual">
@@ -45,6 +50,12 @@
             <div class="login-options"><label class="check"><input type="checkbox" name="remember" value="1"><span>Ingat saya</span></label><a href="{{ route('password.request') }}">Lupa kata sandi?</a></div>
             <button class="btn primary full login-submit" type="submit" data-loading-text="Sedang masuk…">Masuk ke Presensi <span>→</span></button>
         </form>
+
+        <section class="login-pwa" data-pwa-install>
+            <div><strong>Presensi lebih mudah diakses</strong><p>Pasang aplikasi di layar utama perangkat Anda.</p></div>
+            <button class="btn secondary full" type="button" data-pwa-button aria-describedby="pwa-install-help" aria-expanded="false">Instal Aplikasi</button>
+            <p id="pwa-install-help" class="login-pwa-help" data-pwa-help role="status" hidden></p>
+        </section>
 
         <div class="registration-choice">
 @unless(config('employees.official_only'))            <a href="{{ route('employee-register') }}"><span>＋</span><div><strong>Pendaftaran pegawai</strong><small>Daftar langsung dan tunggu persetujuan administrator</small></div><b>→</b></a>@endunless

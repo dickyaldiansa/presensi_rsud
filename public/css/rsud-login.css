@@ -78,6 +78,15 @@ body.rsud-login {
 .rsud-login .login-options > a { color: #3e7d70; font-weight: 600; }
 .rsud-login .login-submit { height: 48px; border-radius: 10px; background: #236c68; font-size: 13px; font-weight: 600; box-shadow: 0 5px 12px #236c6812; }
 .rsud-login .login-submit:hover { background: #195c59; }
+.rsud-login .login-pwa { margin-top: 22px; padding: 16px; border: 1px solid #dfe8e1; border-radius: 12px; background: #f7faf7; }
+.rsud-login .login-pwa[hidden], .rsud-login .login-pwa [hidden] { display: none; }
+.rsud-login .login-pwa strong { font-size: 12px; color: #355f5e; }
+.rsud-login .login-pwa p { margin: 6px 0 12px; font-size: 11px; line-height: 1.7; color: #607970; }
+.rsud-login .login-pwa .btn { min-height: 42px; border: 1px solid #80a99b; border-radius: 9px; color: #236c68; background: #fff; font-size: 12px; }
+.rsud-login .login-pwa .btn:hover { background: #eaf1ec; }
+.rsud-login .login-pwa .btn:focus-visible { outline: 2px solid #236c68; outline-offset: 3px; }
+.rsud-login .login-pwa .btn:disabled { opacity: .65; cursor: wait; }
+.rsud-login .login-pwa .login-pwa-help { margin: 12px 0 0; }
 .rsud-login .registration-choice { margin-top: 19px; }
 .rsud-login .registration-choice > a { padding: 13px 0; border: 0; border-radius: 0; background: #fff; gap: 11px; }
 .rsud-login .registration-choice > a:hover { background: #f8faf7; }
