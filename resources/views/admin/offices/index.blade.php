@@ -28,5 +28,5 @@
 </form></dialog>
 @endsection
 @push('scripts')
-<script src="{{ asset('js/office-location.js') }}?v=20261228-1" defer></script>
+<script src="{{ asset('js/office-location.js') }}?v=20261228-2" defer></script>
 @endpush

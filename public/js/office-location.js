@@ -10,6 +10,11 @@
             status.textContent = message;
             status.className = `gps-fill-status ${state}`.trim();
         };
+        const policy = document.permissionsPolicy || document.featurePolicy;
+        if (policy?.allowsFeature && !policy.allowsFeature('geolocation')) {
+            show('GPS diblokir oleh kebijakan halaman. Buka alamat aplikasi langsung di tab browser. Jika tetap diblokir, administrator perlu memeriksa Permissions-Policy pada server atau proxy.', 'error');
+            return;
+        }
         if (!window.isSecureContext) {
             show('Lokasi perangkat memerlukan HTTPS. Buka alamat HTTPS aplikasi, lalu coba lagi.', 'error');
             return;
