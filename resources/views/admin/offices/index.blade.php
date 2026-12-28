@@ -27,6 +27,6 @@
     <div class="dialog-actions"><button class="btn secondary" type="button" onclick="this.closest('dialog').close()">Batal</button><button class="btn primary" type="submit">Tambah Lokasi</button></div>
 </form></dialog>
 @endsection
-@push('scripts')<script>
-function locateForForm(button){const form=button.closest('form'),status=form.querySelector('.gps-fill-status');button.disabled=true;status.textContent='Mencari koordinat dengan akurasi tinggi...';if(!navigator.geolocation){status.textContent='GPS tidak tersedia pada browser ini.';button.disabled=false;return}navigator.geolocation.getCurrentPosition(position=>{const accuracy=Math.round(position.coords.accuracy);if(accuracy>150){status.textContent=`Koordinat tidak digunakan karena akurasi hanya ±${accuracy} meter. Batas maksimal ±150 meter.`;status.className='gps-fill-status error';button.disabled=false;return}form.querySelector('.latitude-input').value=position.coords.latitude.toFixed(7);form.querySelector('.longitude-input').value=position.coords.longitude.toFixed(7);status.textContent=`Koordinat terisi · akurasi ±${accuracy} meter`;status.className='gps-fill-status success';button.disabled=false},error=>{status.textContent='Gagal mengambil lokasi: '+error.message+(window.isSecureContext?'':' · buka Uji GPS dan aktifkan secure origin untuk HTTP');status.className='gps-fill-status error';button.disabled=false},{enableHighAccuracy:true,timeout:20000,maximumAge:0})}
-</script>@endpush
+@push('scripts')
+<script src="{{ asset('js/office-location.js') }}?v=20261228-1" defer></script>
+@endpush
