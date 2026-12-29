@@ -4,12 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Attendance;
 use App\Models\InstitutionSetting;
+use App\Models\User;
 use App\Services\AttendancePolicy;
 use App\Services\AttendanceSchedule;
 use App\Services\GeoService;
 use App\Services\OfficeNetworkService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -41,7 +43,7 @@ class AttendanceController extends Controller
     public function network(Request $request, OfficeNetworkService $network)
     {
         $user = $request->user()->load('office');
-        $allowed = $user->office && $network->isAllowed($request->ip());
+        $allowed = $user->office && $network->allowsRequest($request);
 
         return response()->json([
             'allowed' => $allowed,
@@ -53,6 +55,15 @@ class AttendanceController extends Controller
     }
 
     public function store(Request $request, GeoService $geo, AttendancePolicy $policy, OfficeNetworkService $network, AttendanceSchedule $schedule)
+    {
+        return DB::transaction(function () use ($request, $geo, $policy, $network, $schedule) {
+            User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
+
+            return $this->record($request, $geo, $policy, $network, $schedule);
+        });
+    }
+
+    private function record(Request $request, GeoService $geo, AttendancePolicy $policy, OfficeNetworkService $network, AttendanceSchedule $schedule)
     {
         $settings = InstitutionSetting::current();
         $user = $request->user()->load(['office', 'shift']);
@@ -89,7 +100,7 @@ class AttendanceController extends Controller
         ]);
         $shift = $attendance ? $attendance->shift : $shifts->firstWhere('id', (int) $data['shift_id']);
         if ($settings->verify_geolocation && $data['location_source'] === 'office_network') {
-            if (! $network->isAllowed($request->ip())) {
+            if (! $network->allowsRequest($request)) {
                 throw ValidationException::withMessages(['location' => 'Jaringan perangkat tidak termasuk jaringan kantor yang diizinkan.']);
             }
             $data['latitude'] = $user->office->latitude;

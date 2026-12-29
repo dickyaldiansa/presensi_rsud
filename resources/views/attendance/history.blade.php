@@ -2,6 +2,7 @@
 @section('title', 'Riwayat Presensi')
 @section('heading', 'Riwayat presensi saya')
 @section('content')
+<p><a class="btn secondary" href="{{ route('attendance-corrections.index') }}">Lupa absen? Ajukan koreksi presensi</a></p>
 <section class="panel monthly-panel">
     <div class="monthly-heading"><div><span class="eyebrow">DATA PEGAWAI</span><h2>{{ $report['employee']->name }}</h2><p>NIK {{ $report['employee']->employee_id ?? '-' }} &middot; {{ $report['employee']->department ?: 'Unit belum diisi' }}</p></div><a class="btn primary" href="{{ route('attendance.history.month', ['month' => now()->format('Y-m')]) }}">Detail bulan ini &rarr;</a></div>
     <h3 class="monthly-section-title">Ringkasan {{ $report['period']['label'] }}</h3>

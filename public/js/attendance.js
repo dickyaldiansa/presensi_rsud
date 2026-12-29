@@ -161,7 +161,7 @@
 
     function initLocation() {
         const maxAccuracy = 150;
-        let watch = null, timer = null, bestAccuracy = Infinity;
+        let watch = null, timer = null;
         function state(ok, title, detail) {
             get('location-title').textContent = title;
             get('location-detail').textContent = detail;
@@ -192,13 +192,15 @@
         }
         function unavailable(reason) {
             stop();
+            hasLocation = false;
+            for (const id of ['latitude', 'longitude', 'accuracy-input']) get(id).value = '';
+            ready();
             if (!window.isSecureContext) officeNetwork(reason);
             else state(false, 'Lokasi belum tersedia', reason);
         }
         function search() {
             stop();
             hasLocation = false;
-            bestAccuracy = Infinity;
             for (const id of ['latitude', 'longitude', 'accuracy-input']) get(id).value = '';
             get('location-source').value = 'gps';
             get('accuracy').textContent = 'Mencari...';
@@ -207,16 +209,33 @@
             if (!navigator.geolocation) { unavailable('Browser tidak menyediakan akses GPS.'); return; }
             watch = navigator.geolocation.watchPosition(position => {
                 const accuracy = Math.ceil(position.coords.accuracy);
-                if (accuracy >= bestAccuracy) return;
-                bestAccuracy = accuracy;
                 get('accuracy').textContent = `+/-${accuracy} meter`;
-                if (accuracy > maxAccuracy) { state(null, 'Akurasi GPS belum cukup', `Target maksimal ${maxAccuracy} meter. Coba pindah ke area terbuka.`); return; }
+                if (accuracy > maxAccuracy) {
+                    hasLocation = false;
+                    for (const id of ['latitude', 'longitude', 'accuracy-input']) get(id).value = '';
+                    state(null, 'Akurasi GPS belum cukup', `Target maksimal ${maxAccuracy} meter. Coba pindah ke area terbuka.`);
+                    ready();
+                    return;
+                }
+                if (timer !== null) clearTimeout(timer);
+                timer = null;
+                const rad = n => n * Math.PI / 180;
+                const officeLat = Number(form.dataset.officeLatitude), officeLon = Number(form.dataset.officeLongitude);
+                const lat = position.coords.latitude, lon = position.coords.longitude;
+                const a = Math.sin(rad(lat - officeLat) / 2) ** 2 + Math.cos(rad(lat)) * Math.cos(rad(officeLat)) * Math.sin(rad(lon - officeLon) / 2) ** 2;
+                const distance = Math.round(6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a))));
+                if (distance > Number(form.dataset.officeRadius)) {
+                    hasLocation = false;
+                    for (const id of ['latitude', 'longitude', 'accuracy-input']) get(id).value = '';
+                    state(false, 'Anda berada di luar lokasi kerja', `Jarak ${distance} meter. Batas presensi ${form.dataset.officeRadius} meter. Dekati lokasi kerja lalu perbarui GPS.`);
+                    ready();
+                    return;
+                }
                 get('latitude').value = position.coords.latitude;
                 get('longitude').value = position.coords.longitude;
                 get('accuracy-input').value = accuracy;
                 hasLocation = true;
                 state(true, 'Lokasi ditemukan', `Akurasi ${accuracy} meter. Radius lokasi diperiksa saat presensi dikirim.`);
-                stop();
                 ready();
             }, error => unavailable(error.message || 'Izinkan akses lokasi pada browser.'), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
             timer = setTimeout(() => { if (!hasLocation) unavailable('Belum mendapat lokasi yang cukup akurat.'); }, 25000);

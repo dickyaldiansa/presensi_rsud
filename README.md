@@ -144,3 +144,37 @@ Jalankan migrasi untuk tabel employee_documents. Dokumen disimpan pada disk priv
 storage/app/private/employee-documents. Hanya pemilik dan admin yang dapat membuka
 atau mengunduhnya melalui route terautentikasi. Admin mengakses setiap biodata dan
 berkas dari Data Pegawai, tanpa tombol persetujuan atau perubahan dokumen pegawai.
+
+## Koreksi lupa absen
+
+Menu **Koreksi Presensi** tersedia untuk pegawai dan administrator. Pegawai memilih
+tanggal, jenis kelupaan (masuk, pulang, atau keduanya), waktu sebenarnya, alasan,
+dan bukti opsional PDF/JPG/PNG maksimal 5 MB. Tanpa catatan masuk, shift wajib dipilih.
+Jika sudah ada presensi, shift awal tetap digunakan. Jam pulang bisa melewati tengah
+malam, maksimal 24 jam setelah masuk. Waktu di masa depan tidak diterima.
+
+Pengajuan menunggu tidak mengubah presensi. Administrator menyetujui atau menolak
+dengan alasan; pegawai dapat membatalkan pengajuan yang masih menunggu. Persetujuan
+memperbarui rekap dan menghitung ulang keterlambatan. Data awal, hasil koreksi,
+pemeriksa, waktu pemeriksaan, dan aktivitas tersimpan. Jika presensi berubah sejak
+pengajuan, persetujuan diblokir agar tidak menimpa catatan baru. Bukti disimpan di
+disk privat dan hanya dapat diunduh pemilik atau administrator.
+
+Jalankan `php artisan migrate` untuk membuat tabel `attendance_corrections`.
+Uji alur dengan `php artisan test --filter=AttendanceCorrectionTest`.
+
+## Pemeriksaan radius lokasi
+
+Saat geolocation aktif, server memeriksa radius untuk masuk dan pulang. Browser
+juga mengunci tombol jika GPS berada di luar radius atau akurasinya lebih buruk
+dari 150 meter, dan terus memantau perubahan lokasi selama halaman terbuka.
+Gunakan HTTPS agar browser dapat mengakses GPS.
+
+`ALLOW_HTTP_OFFICE_NETWORK=false` mewajibkan GPS. Jika opsi cadangan jaringan
+diaktifkan secara sengaja, `OFFICE_NETWORKS` harus berisi jaringan kantor yang
+sebenarnya: opsi ini memverifikasi jaringan, bukan jarak GPS. Loopback dan akses
+melalui proxy/tunnel tidak boleh menggunakan cadangan jaringan. Jangan memasukkan
+alamat lokal server sebagai bukti perangkat pegawai berada di kantor.
+
+Uji dengan `php artisan test --filter=AttendanceLocationSecurityTest` dan
+`node --test tests/JavaScript/attendance-location.test.mjs`.

@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="{{ asset('css/face-approval.css') }}">
     <link rel="stylesheet" href="{{ asset('css/http-camera.css') }}">
     <link rel="stylesheet" href="{{ asset('css/device-test.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/leave-requests.css') }}?v=20260813-2">
+    <link rel="stylesheet" href="{{ asset('css/leave-requests.css') }}?v=20261229-1">
     <link rel="stylesheet" href="{{ asset('css/office-settings.css') }}">
     <link rel="stylesheet" href="{{ asset('css/office-settings-extra.css') }}">
     <link rel="stylesheet" href="{{ asset('css/nav-grid.css') }}?v=20260727-2">
@@ -66,6 +66,7 @@
                 <a class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" data-label="Dashboard" href="{{ route('admin.dashboard') }}"><svg><use href="#i-home"/></svg><span>Dashboard</span></a>
                 <a class="{{ request()->routeIs('admin.reports.attendance*') ? 'active' : '' }}" data-label="Laporan Presensi" href="{{ route('admin.reports.attendance') }}"><svg><use href="#i-chart"/></svg><span>Laporan Presensi</span></a>
                 <a class="{{ request()->routeIs('admin.reports.monthly.*') ? 'active' : '' }}" data-label="Rekap Bulanan" href="{{ route('admin.reports.monthly.index') }}"><svg><use href="#i-calendar"/></svg><span>Rekap Bulanan</span></a>
+                <a class="{{ request()->routeIs('admin.attendance-corrections.*') ? 'active' : '' }}" data-label="Koreksi Presensi" href="{{ route('admin.attendance-corrections.index', ['status' => 'pending']) }}"><svg><use href="#i-history"/></svg><span>Koreksi Presensi</span>@if($pendingCorrectionCount)<b class="nav-count">{{ $pendingCorrectionCount }}</b>@endif</a>
             </div>
             <div class="nav-group"><span class="nav-group-title">Kepegawaian</span>
                 <a class="{{ request()->routeIs('admin.employees.*') ? 'active' : '' }}" data-label="Data Pegawai" href="{{ route('admin.employees.index') }}"><svg><use href="#i-users"/></svg><span>Data Pegawai</span>@if($pendingFaceCount)<b class="nav-count">{{ $pendingFaceCount }}</b>@endif</a>
@@ -92,6 +93,7 @@
                 <a class="{{ request()->routeIs('lkh.*') ? 'active' : '' }}" data-label="LKH" href="{{ route('lkh.index') }}"><svg><use href="#i-document"/></svg><span>LKH</span></a>
                 <a class="{{ request()->routeIs('payroll.*') ? 'active' : '' }}" data-label="Slip Gaji" href="{{ route('payroll.index') }}"><svg><use href="#i-wallet"/></svg><span>Slip Gaji</span></a>
                 <a class="{{ request()->routeIs('leave-requests.*') ? 'active' : '' }}" data-label="Cuti & Izin" href="{{ route('leave-requests.index') }}"><svg><use href="#i-calendar"/></svg><span>Cuti & Izin</span></a>
+                <a class="{{ request()->routeIs('attendance-corrections.*') ? 'active' : '' }}" data-label="Koreksi Presensi" href="{{ route('attendance-corrections.index') }}"><svg><use href="#i-history"/></svg><span>Koreksi Presensi</span></a>
                 <a class="{{ request()->routeIs('messages.*') ? 'active' : '' }}" data-label="Pesan" href="{{ route('messages.index') }}"><svg><use href="#i-mail"/></svg><span>Pesan</span>@if($unreadMessageCount)<b class="nav-count">{{ $unreadMessageCount }}</b>@endif</a>
             </div>
             <div class="nav-group"><span class="nav-group-title">Akun</span>

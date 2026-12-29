@@ -28,6 +28,7 @@
         <form method="post" action="{{ route('attendance.store') }}" id="attendance-form"
             data-verify-face="{{ $institution->verify_face ? '1' : '0' }}"
             data-verify-geolocation="{{ $institution->verify_geolocation ? '1' : '0' }}"
+            data-office-latitude="{{ $user->office->latitude }}" data-office-longitude="{{ $user->office->longitude }}" data-office-radius="{{ $user->office->radius_meters }}"
             data-shift-locked="{{ $attendance ? '1' : '0' }}"
             @if($institution->verify_face) data-model-url="{{ asset('models') }}" data-reference-url="{{ asset('storage/'.$user->avatar) }}" @endif
             @if($institution->verify_geolocation) data-network-url="{{ route('attendance.network') }}" @endif>
@@ -61,5 +62,5 @@
 @if($institution->verify_face)
 <script src="{{ asset('js/face-api.min.js') }}"></script>
 @endif
-<script src="{{ asset('js/attendance.js') }}?v=20261209-6"></script>
+<script src="{{ asset('js/attendance.js') }}?v=20261229-1"></script>
 @endpush

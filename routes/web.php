@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AttendanceCorrectionApprovalController;
 use App\Http\Controllers\Admin\AttendanceReportController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Admin\PayrollController;
 use App\Http\Controllers\Admin\RegistrationController;
 use App\Http\Controllers\Admin\ShiftController;
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\AttendanceCorrectionController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BiodataController;
 use App\Http\Controllers\DashboardController;
@@ -54,6 +56,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/presensi', [AttendanceController::class, 'store'])->middleware('throttle:10,1')->name('attendance.store');
         Route::get('/presensi/verifikasi-jaringan', [AttendanceController::class, 'network'])->middleware('throttle:20,1')->name('attendance.network');
         Route::get('/riwayat', HistoryController::class)->name('attendance.history');
+        Route::get('/koreksi-presensi', [AttendanceCorrectionController::class, 'index'])->name('attendance-corrections.index');
+        Route::post('/koreksi-presensi', [AttendanceCorrectionController::class, 'store'])->middleware('throttle:10,1')->name('attendance-corrections.store');
+        Route::delete('/koreksi-presensi/{correction}', [AttendanceCorrectionController::class, 'destroy'])->name('attendance-corrections.destroy');
         Route::get('/lkh', [LkhController::class, 'index'])->name('lkh.index');
         Route::post('/lkh', [LkhController::class, 'store'])->middleware('throttle:10,1')->name('lkh.store');
         Route::get('/lkh/{lkhReport}', [LkhController::class, 'show'])->name('lkh.show');
@@ -87,6 +92,9 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', AdminDashboardController::class)->name('dashboard');
+        Route::get('/koreksi-presensi', [AttendanceCorrectionApprovalController::class, 'index'])->name('attendance-corrections.index');
+        Route::put('/koreksi-presensi/{correction}/setujui', [AttendanceCorrectionApprovalController::class, 'approve'])->name('attendance-corrections.approve');
+        Route::put('/koreksi-presensi/{correction}/tolak', [AttendanceCorrectionApprovalController::class, 'reject'])->name('attendance-corrections.reject');
         Route::get('/laporan-presensi', [AttendanceReportController::class, 'index'])->name('reports.attendance');
         Route::get('/laporan-presensi/csv', [AttendanceReportController::class, 'csv'])->name('reports.attendance.csv');
         Route::get('/rekap-presensi', [MonthlyAttendanceController::class, 'index'])->name('reports.monthly.index');
@@ -131,6 +139,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/payroll/periode/{payrollPeriod}/finalisasi', [PayrollController::class, 'finalize'])->name('payroll.finalize');
     });
     Route::get('/cuti-izin/{leaveRequest}/dokumen', [LeaveRequestController::class, 'download'])->name('leave-requests.document');
+    Route::get('/koreksi-presensi/{correction}/dokumen', [AttendanceCorrectionController::class, 'document'])->name('attendance-corrections.document');
     Route::get('/lkh-dokumen/{lkhRevision}', [LkhController::class, 'document'])->name('lkh.document');
     Route::get('/berkas-pegawai/{employeeDocument}', [BiodataController::class, 'document'])->name('biodata.documents.show');
 });

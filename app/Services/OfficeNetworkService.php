@@ -2,8 +2,26 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Request;
+
 class OfficeNetworkService
 {
+    public function allowsRequest(Request $request): bool
+    {
+        // Alamat proxy/tunnel dan loopback bukan bukti perangkat berada di kantor.
+        $peer = $request->server('REMOTE_ADDR');
+        if (! $peer || $peer === '::1' || str_starts_with($peer, '127.') || str_starts_with(strtolower($peer), '::ffff:127.')) {
+            return false;
+        }
+        foreach (['forwarded', 'x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-real-ip', 'cf-connecting-ip'] as $header) {
+            if ($request->headers->has($header)) {
+                return false;
+            }
+        }
+
+        return $this->isAllowed($peer);
+    }
+
     public function isAllowed(?string $ip): bool
     {
         if (! config('attendance.allow_http_office_network') || ! $ip) {

@@ -30,3 +30,8 @@
 .admin-leave-details b{display:block;margin-bottom:2px;color:#82908e;font-size:8px;text-transform:uppercase}
 @media(max-width:1050px){.leave-layout{grid-template-columns:1fr}}
 @media(max-width:650px){.leave-two-columns{grid-template-columns:1fr}}
+.correction-item{margin-top:16px;padding:16px;border:1px solid #e3ebe9;border-radius:14px;overflow-wrap:anywhere}
+.correction-item p{font-size:12px;line-height:1.6;color:#60716e}
+.correction-item small{color:#788986}
+#correction-form [hidden]{display:none}
+@media(min-width:1051px){.correction-layout{grid-template-columns:minmax(320px,.85fr) minmax(0,1.15fr)}}

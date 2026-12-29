@@ -51,7 +51,7 @@ class AttendanceReportController extends Controller
                     $item->attendance_date->format('d-m-Y'), $this->safe($item->user->employee_id), $this->safe($item->user->name),
                     $this->safe($item->user->employeeCategory?->name), $this->safe($item->user->department), $this->safe($item->office->name), $this->safe($item->shift?->name),
                     $item->check_in_at->format('H:i:s'), $item->check_out_at?->format('H:i:s') ?? '-',
-                    $item->late_minutes, $item->check_in_location_source === 'disabled' ? 'Tidak diverifikasi' : ($item->check_in_location_source === 'office_network' ? 'Jaringan Kantor' : 'GPS'), $item->status === 'late' ? 'Terlambat' : 'Tepat Waktu', $item->check_in_face_score ? $item->check_in_face_score.'%' : '-', $item->check_in_distance,
+                    $item->late_minutes, $item->check_in_location_source === 'gps' ? 'GPS' : $item->location_label, $item->status === 'late' ? 'Terlambat' : 'Tepat Waktu', $item->check_in_face_score ? $item->check_in_face_score.'%' : '-', $item->check_in_distance,
                 ]);
             }
             fclose($output);
