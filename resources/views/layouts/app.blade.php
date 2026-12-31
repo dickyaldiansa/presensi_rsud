@@ -35,6 +35,7 @@
     <link rel="stylesheet" href="{{ asset('css/biodata.css') }}?v=20261231-1">
     <link rel="stylesheet" href="{{ asset('css/shift-mappings.css') }}?v=20261231-2">
     <link rel="stylesheet" href="{{ asset('css/employee-status.css') }}?v=20261231-1">
+    <link rel="stylesheet" href="{{ asset('css/employee-mobile-menu.css') }}?v=20261231-1">
 </head>
 <body class="rsud-app">
 <div class="app-shell">
@@ -88,21 +89,7 @@
                 <a class="{{ request()->routeIs('security.*') ? 'active' : '' }}" data-label="Keamanan Akun" href="{{ route('security.index') }}"><svg><use href="#i-shield"/></svg><span>Keamanan Akun</span></a>
             </div>
             @else
-            <div class="nav-group"><span class="nav-group-title">Presensi</span>
-                <a class="{{ request()->routeIs('dashboard') ? 'active' : '' }}" data-label="Ringkasan" href="{{ route('dashboard') }}"><svg><use href="#i-home"/></svg><span>Ringkasan</span></a>
-                <a class="nav-primary-action {{ request()->routeIs('attendance.create') ? 'active' : '' }}" data-label="Ambil Presensi" href="{{ route('attendance.create') }}"><svg><use href="#i-camera"/></svg><span>Ambil Presensi</span></a>
-                <a class="{{ request()->routeIs('attendance.history') ? 'active' : '' }}" data-label="Riwayat Presensi" href="{{ route('attendance.history') }}"><svg><use href="#i-history"/></svg><span>Riwayat Presensi</span></a>
-                <a class="{{ request()->routeIs('lkh.*') ? 'active' : '' }}" data-label="LKH" href="{{ route('lkh.index') }}"><svg><use href="#i-document"/></svg><span>LKH</span></a>
-                <a class="{{ request()->routeIs('payroll.*') ? 'active' : '' }}" data-label="Slip Gaji" href="{{ route('payroll.index') }}"><svg><use href="#i-wallet"/></svg><span>Slip Gaji</span></a>
-                <a class="{{ request()->routeIs('leave-requests.*') ? 'active' : '' }}" data-label="Cuti & Izin" href="{{ route('leave-requests.index') }}"><svg><use href="#i-calendar"/></svg><span>Cuti & Izin</span></a>
-                <a class="{{ request()->routeIs('attendance-corrections.*') ? 'active' : '' }}" data-label="Koreksi Presensi" href="{{ route('attendance-corrections.index') }}"><svg><use href="#i-history"/></svg><span>Koreksi Presensi</span></a>
-                <a class="{{ request()->routeIs('messages.*') ? 'active' : '' }}" data-label="Pesan" href="{{ route('messages.index') }}"><svg><use href="#i-mail"/></svg><span>Pesan</span>@if($unreadMessageCount)<b class="nav-count">{{ $unreadMessageCount }}</b>@endif</a>
-            </div>
-            <div class="nav-group"><span class="nav-group-title">Akun</span>
-                <a class="{{ request()->routeIs('biodata.*') ? 'active' : '' }}" data-label="Biodata & Berkas" href="{{ route('biodata.edit') }}"><svg><use href="#i-document"/></svg><span>Biodata &amp; Berkas</span></a>
-                <a class="{{ request()->routeIs('profile.*') ? 'active' : '' }}" data-label="{{ $institution->verify_face ? 'Profil & Foto Wajah' : 'Profil Saya' }}" href="{{ route('profile.edit') }}"><svg><use href="#i-user"/></svg><span>{{ $institution->verify_face ? 'Profil & Foto Wajah' : 'Profil Saya' }}</span></a>
-                <a class="{{ request()->routeIs('security.*') ? 'active' : '' }}" data-label="Keamanan Akun" href="{{ route('security.index') }}"><svg><use href="#i-shield"/></svg><span>Keamanan Akun</span></a>
-            </div>
+            @include('layouts.partials.employee-navigation')
             @endif
         </nav>
         <div class="sidebar-account">
@@ -145,13 +132,16 @@
     <a @if(request()->routeIs('messages.*')) aria-current="page" @endif class="{{ request()->routeIs('messages.*') ? 'active' : '' }}" href="{{ route('messages.index') }}"><b><svg aria-hidden="true"><use href="#i-mail"/></svg></b><span>Pesan @if($unreadMessageCount)({{ $unreadMessageCount }})@endif</span></a>
     @else
     <a @if(request()->routeIs('dashboard')) aria-current="page" @endif class="{{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><b><svg aria-hidden="true"><use href="#i-home"/></svg></b><span>Beranda</span></a>
-    <a @if(request()->routeIs('attendance.history')) aria-current="page" @endif class="{{ request()->routeIs('attendance.history') ? 'active' : '' }}" href="{{ route('attendance.history') }}"><b><svg aria-hidden="true"><use href="#i-history"/></svg></b><span>Riwayat</span></a>
+    <a @if(request()->routeIs('attendance.history*')) aria-current="page" @endif class="{{ request()->routeIs('attendance.history*') ? 'active' : '' }}" href="{{ route('attendance.history') }}"><b><svg aria-hidden="true"><use href="#i-history"/></svg></b><span>Riwayat</span></a>
     <a class="capture {{ request()->routeIs('attendance.create') ? 'active' : '' }}" href="{{ route('attendance.create') }}"><b><svg aria-hidden="true"><use href="#i-camera"/></svg></b><span>Presensi</span></a>
     <a @if(request()->routeIs('lkh.*')) aria-current="page" @endif class="{{ request()->routeIs('lkh.*') ? 'active' : '' }}" href="{{ route('lkh.index') }}"><b><svg aria-hidden="true"><use href="#i-document"/></svg></b><span>LKH</span></a>
-    <a @if(request()->routeIs('leave-requests.*')) aria-current="page" @endif class="{{ request()->routeIs('leave-requests.*') ? 'active' : '' }}" href="{{ route('leave-requests.index') }}"><b><svg aria-hidden="true"><use href="#i-calendar"/></svg></b><span>Cuti/Izin</span></a>
-    <a @if(request()->routeIs('messages.*')) aria-current="page" @endif class="{{ request()->routeIs('messages.*') ? 'active' : '' }}" href="{{ route('messages.index') }}"><b><svg aria-hidden="true"><use href="#i-mail"/></svg></b><span>Pesan @if($unreadMessageCount)({{ $unreadMessageCount }})@endif</span></a>
+    <button id="employee-more-trigger" class="employee-more-trigger {{ ! request()->routeIs('dashboard', 'attendance.history*', 'attendance.create', 'lkh.*') ? 'active' : '' }}" type="button" aria-haspopup="dialog" aria-controls="employee-more-menu" aria-expanded="false"><b><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></b><span>Lainnya</span>@if($unreadMessageCount)<i class="employee-more-notification" aria-label="{{ $unreadMessageCount }} pesan belum dibaca"></i>@endif</button>
     @endif
 </nav>
+@if(! auth()->user()->is_admin)
+@include('layouts.partials.employee-mobile-menu')
+<script src="{{ asset('js/employee-mobile-menu.js') }}?v=20261231-1" defer></script>
+@endif
 @stack('scripts')
 <script>
 document.querySelector('.sidebar-toggle')?.addEventListener('click', function () {
