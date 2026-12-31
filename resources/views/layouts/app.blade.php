@@ -32,7 +32,9 @@
     <link rel="stylesheet" href="{{ asset('css/rsud-workspace.css') }}?v=20261209-6">
     <link rel="stylesheet" href="{{ asset('css/monthly-attendance.css') }}?v=20261209-1">
     <link rel="stylesheet" href="{{ asset('css/lkh.css') }}?v=20261222-1">
-    <link rel="stylesheet" href="{{ asset('css/biodata.css') }}?v=20261222-2">
+    <link rel="stylesheet" href="{{ asset('css/biodata.css') }}?v=20261231-1">
+    <link rel="stylesheet" href="{{ asset('css/shift-mappings.css') }}?v=20261231-2">
+    <link rel="stylesheet" href="{{ asset('css/employee-status.css') }}?v=20261231-1">
 </head>
 <body class="rsud-app">
 <div class="app-shell">

@@ -7,6 +7,7 @@ use App\Models\LeaveRequest;
 use App\Models\Office;
 use App\Models\Shift;
 use App\Models\User;
+use App\Services\AttendancePolicy;
 use App\Services\MonthlyAttendanceReport;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
@@ -84,7 +85,7 @@ class MonthlyAttendanceReportTest extends TestCase
         $this->leave($user, '2026-12-08', '2026-12-09', 'leave', 'pending');
         $this->leave($user, '2026-12-15', '2026-12-17');
         $report = app(MonthlyAttendanceReport::class)->forEmployee($user, '2026-12');
-        $this->assertSame(['present' => 3, 'late_count' => 2, 'late_minutes' => 65, 'leave' => 3, 'permission' => 1, 'incomplete' => 1, 'no_data' => 2], $report['summary']);
+        $this->assertSame(['present' => 3, 'late_count' => 2, 'late_minutes' => 65, 'early_leave_count' => 0, 'early_leave_minutes' => 0, 'total_minutes' => 65, 'leave' => 3, 'permission' => 1, 'incomplete' => 1, 'no_data' => 2], $report['summary']);
         $this->assertCount(31, $report['days']);
         $days = $report['days']->keyBy(fn ($day) => $day['date']->toDateString());
         $this->assertSame('leave', $days['2026-12-05']['status_key']);
@@ -93,6 +94,67 @@ class MonthlyAttendanceReportTest extends TestCase
         $this->assertSame('future', $days['2026-12-20']['status_key']);
         $this->assertStringContainsString('terjadwal', $days['2026-12-15']['notes']);
         $this->assertStringContainsString('perlu diperiksa', $days['2026-12-01']['notes']);
+    }
+
+    public function test_early_departures_are_separate_and_accumulated_in_views_and_exports(): void
+    {
+        $this->shift->update(['start_time' => '08:00:00', 'end_time' => '16:00:00']);
+        $user = $this->employee();
+        $record = $this->attendance($user, '2026-12-01', 15, true, '2026-12-01 15:30:00');
+        $record->update(['check_in_at' => '2026-12-01 08:15:00']);
+        $this->attendance($user, '2026-12-02', 0, true, '2026-12-02 16:00:00');
+        $this->attendance($user, '2026-12-03', 0, true, '2026-12-03 17:00:00');
+        $this->attendance($user, '2026-12-04', 5, false);
+        $service = app(MonthlyAttendanceReport::class);
+        $report = $service->forEmployee($user, '2026-12');
+        $this->assertSame(20, $report['summary']['late_minutes']);
+        $this->assertSame(30, $report['summary']['early_leave_minutes']);
+        $this->assertSame(50, $report['summary']['total_minutes']);
+        $this->assertSame(1, $report['summary']['early_leave_count']);
+        $this->assertSame(45, $report['days'][0]['total_minutes']);
+        $this->assertSame('Terlambat · Pulang cepat', $report['days'][0]['status']);
+        $this->assertSame(0, $report['days'][1]['early_leave_minutes']);
+        $this->assertSame(0, $report['days'][2]['early_leave_minutes']);
+        $this->assertNull($report['days'][3]['early_leave_minutes']);
+        $this->assertSame([15, 30, 45], array_slice($service->detailTable($report)[1], 6, 3));
+        $this->assertSame([20, 30, 50], array_slice(collect($service->detailTable($report))->last(), 6, 3));
+        $this->assertSame([1, 30, 50], array_slice($service->summaryTable(collect([$report]))[1], 7, 3));
+        $this->actingAs($user)->get('/riwayat/bulanan?month=2026-12')->assertOk()
+            ->assertSee('Pulang cepat')->assertSee('Akumulasi')->assertSee('45 menit');
+        $sheet = $this->sheet($this->actingAs($user)->get('/riwayat/bulanan/excel?month=2026-12'));
+        $this->assertStringContainsString('Pulang cepat (menit)', $sheet);
+        $this->assertStringContainsString('Akumulasi (menit)', $sheet);
+        $this->actingAs($user)->get('/riwayat/bulanan/cetak?month=2026-12')->assertOk()
+            ->assertSee('Pulang cepat (menit)')->assertSee('Akumulasi (menit)');
+    }
+
+    public function test_early_departure_handles_overnight_shifts_missing_schedules_and_nonoverlapping_minutes(): void
+    {
+        $this->shift->update(['start_time' => '21:00:00', 'end_time' => '07:00:00']);
+        $user = $this->employee();
+        $record = $this->attendance($user, '2026-11-30', 0, true, '2026-12-01 06:30:00');
+        $record->update(['check_in_at' => '2026-11-30 21:00:00']);
+        $policy = app(AttendancePolicy::class);
+        $this->assertSame(30, $policy->earlyLeaveMinutes($record));
+        $record->check_out_at = '2026-11-30 23:00:00';
+        $this->assertSame(480, $policy->earlyLeaveMinutes($record));
+        $record->check_out_at = '2026-12-01 07:00:00';
+        $this->assertSame(0, $policy->earlyLeaveMinutes($record));
+        $this->assertSame(30, app(MonthlyAttendanceReport::class)->forEmployee($user, '2026-11')['summary']['early_leave_minutes']);
+        $record->shift->start_time = '08:00:00';
+        $record->shift->end_time = '16:00:00';
+        $record->check_in_at = '2026-11-30 07:00:00';
+        $record->check_out_at = '2026-11-30 07:01:00';
+        $this->assertSame(480, $policy->earlyLeaveMinutes($record));
+        $record->check_in_at = '2026-11-30 17:00:00';
+        $record->check_out_at = '2026-11-30 17:01:00';
+        $this->assertSame(0, $policy->earlyLeaveMinutes($record));
+        $record->setRelation('shift', null);
+        $this->assertNull($policy->earlyLeaveMinutes($record));
+        $record->update(['shift_id' => null]);
+        $day = app(MonthlyAttendanceReport::class)->forEmployee($user, '2026-11')['days'][29];
+        $this->assertNull($day['early_leave_minutes']);
+        $this->assertStringContainsString('Jadwal shift tidak tersedia', $day['notes']);
     }
 
     public function test_leap_month_future_month_and_overnight_checkout_are_handled(): void

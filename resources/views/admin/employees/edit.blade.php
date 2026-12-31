@@ -20,16 +20,7 @@
 @endif
 @if($employee->pegawai && ! $employee->pegawai->ktp_valid)<div class="alert error">Nomor KTP dari Excel belum berformat 16 digit. Akun tetap dapat login menggunakan NIK yang tercatat. Koreksi NIK setelah identitas yang benar tersedia. Periksa identitas sebelum mengubah digit.</div>@endif
 @if($employee->pegawai)
-<section class="panel"><h3>Data sumber resmi</h3><dl>
-<dt>Nomor registrasi</dt><dd>{{ $employee->pegawai->no_reg }}</dd>
-<dt>Status pegawai</dt><dd>{{ $employee->pegawai->status_pegawai }}</dd>
-<dt>Tempat / tanggal lahir</dt><dd>{{ $employee->pegawai->tempat_lahir }} / {{ $employee->pegawai->tanggal_lahir?->format('d-m-Y') ?? 'Perlu diperiksa' }}</dd>
-<dt>Pendidikan</dt><dd>{{ $employee->pegawai->pendidikan }}</dd>
-<dt>TMT</dt><dd>{{ $employee->pegawai->tmt?->format('d-m-Y') ?? 'Perlu diperiksa' }}</dd>
-<dt>Alamat</dt><dd>{{ $employee->pegawai->alamat }}</dd>
-<dt>Nomor HP</dt><dd>{{ $employee->pegawai->no_hp }}</dd>
-<dt>Email kontak</dt><dd>{{ $employee->pegawai->email }}</dd>
-</dl></section>
+@include('admin.employees.official-data')
 @endif
 <div class="employee-edit-grid">
     <aside class="profile-card compact"><div class="profile-photo-large">@if($employee->avatar)<img src="{{ asset('storage/'.$employee->avatar) }}" alt="">@else<span>{{ strtoupper(substr($employee->name,0,1)) }}</span>@endif</div><h2>{{ $employee->name }}</h2><p>{{ $employee->employee_id }}</p><a href="{{ route('admin.employees.index') }}">← Kembali ke daftar</a></aside>

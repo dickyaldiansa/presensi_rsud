@@ -2,17 +2,20 @@
 @section('title', 'Pengaturan Shift')
 @section('heading', 'Pengaturan shift kerja')
 @section('content')
+@include('admin.shifts.categories')
 @if($mappings->isNotEmpty())
-<section class="panel">
-    <div class="panel-head"><h3>Pemetaan jabatan ke kelompok kerja</h3></div>
-    <p>Jabatan asli dipertahankan. Kelompok menentukan pilihan shift saat pegawai presensi.</p>
+<section class="panel shift-mappings-panel" aria-labelledby="shift-mappings-title">
+    <div class="shift-mappings-heading">
+        <div><span class="eyebrow">KELOMPOK KERJA</span><h3 id="shift-mappings-title">Pemetaan jabatan ke kelompok kerja</h3><p>Kelompok kerja menentukan pilihan shift saat pegawai presensi. Nama jabatan asli tetap dipertahankan.</p></div>
+        <span class="shift-mappings-count">{{ $mappings->count() }} jabatan</span>
+    </div>
     <form method="post" action="{{ route('admin.shifts.mappings.update') }}">@csrf @method('PUT')
-        <div class="report-table-wrap"><table class="report-table"><thead><tr><th>Jabatan</th><th>Kelompok kerja</th></tr></thead><tbody>
+        <div class="report-table-wrap shift-mappings-scroll" role="region" aria-label="Daftar pemetaan jabatan" tabindex="0"><table class="report-table shift-mappings-table"><thead><tr><th scope="col">Jabatan</th><th scope="col">Kelompok kerja</th></tr></thead><tbody>
         @foreach($mappings as $mapping)
-        <tr><td>{{ $mapping->jabatan }}</td><td><select name="mappings[{{ $mapping->id }}]"><option value="">Belum dipetakan</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(old('mappings.'.$mapping->id, $mapping->employee_category_id)==$category->id)>{{ $category->name }}</option>@endforeach</select></td></tr>
+        <tr><td><label for="job-mapping-{{ $mapping->id }}">{{ $mapping->jabatan }}</label></td><td><select id="job-mapping-{{ $mapping->id }}" name="mappings[{{ $mapping->id }}]"><option value="">Belum dipetakan</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(old('mappings.'.$mapping->id, $mapping->employee_category_id)==$category->id)>{{ $category->name }}</option>@endforeach</select></td></tr>
         @endforeach
         </tbody></table></div>
-        <button class="btn primary" type="submit">Simpan Pemetaan Jabatan</button>
+        <div class="shift-mappings-footer"><p>Periksa kelompok kerja setiap jabatan sebelum menyimpan perubahan.</p><button class="btn primary" type="submit">Simpan Pemetaan Jabatan</button></div>
     </form>
 </section>
 @endif

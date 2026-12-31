@@ -56,6 +56,18 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->belongsTo(Pegawai::class);
     }
 
+    public function getAccountStatusLabelAttribute(): string
+    {
+        return match ($this->account_status) {
+            'active' => 'Aktif',
+            'inactive' => 'Nonaktif',
+            'pending' => 'Menunggu persetujuan',
+            'rejected' => 'Ditolak',
+            'needs_correction' => 'Perlu koreksi',
+            default => 'Status belum diketahui',
+        };
+    }
+
     public function office()
     {
         return $this->belongsTo(Office::class);

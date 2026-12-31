@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Middleware\DevicePermissionsPolicy;
+use App\Http\Middleware\EnsureAccountIsEnabled;
+use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\EnsureUserIsEmployee;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,10 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
-        $middleware->append(\App\Http\Middleware\DevicePermissionsPolicy::class);
+        $middleware->append(DevicePermissionsPolicy::class);
         $middleware->alias([
-            'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
-            'employee' => \App\Http\Middleware\EnsureUserIsEmployee::class,
+            'admin' => EnsureUserIsAdmin::class,
+            'employee' => EnsureUserIsEmployee::class,
+            'account.enabled' => EnsureAccountIsEnabled::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

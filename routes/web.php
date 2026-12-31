@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AttendanceCorrectionApprovalController;
 use App\Http\Controllers\Admin\AttendanceReportController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\EmployeeCategoryController;
 use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\FacePhotoApprovalController;
 use App\Http\Controllers\Admin\InstitutionController;
@@ -49,7 +50,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/registrasi-pegawai', [EmployeeRegistrationController::class, 'store'])->middleware('throttle:5,1')->name('employee-register.store');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'account.enabled'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::middleware('employee')->group(function () {
         Route::get('/presensi', [AttendanceController::class, 'create'])->name('attendance.create');
@@ -109,6 +110,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/pegawai/{employee}/edit', [EmployeeController::class, 'edit'])->name('employees.edit');
         Route::get('/pegawai/{employee}/biodata', [BiodataController::class, 'showEmployee'])->name('employees.biodata');
         Route::put('/pegawai/{employee}', [EmployeeController::class, 'update'])->name('employees.update');
+        Route::put('/pegawai/{employee}/status', [EmployeeController::class, 'updateStatus'])->name('employees.status.update');
+        Route::put('/pegawai/{employee}/data-sumber-resmi', [EmployeeController::class, 'updateOfficial'])->name('employees.official.update');
         Route::put('/foto-wajah/{photoRequest}/setujui', [FacePhotoApprovalController::class, 'approve'])->name('face-photos.approve');
         Route::put('/foto-wajah/{photoRequest}/tolak', [FacePhotoApprovalController::class, 'reject'])->name('face-photos.reject');
         Route::get('/cuti-izin', [LeaveApprovalController::class, 'index'])->name('leave-requests.index');
@@ -119,6 +122,9 @@ Route::middleware('auth')->group(function () {
         Route::put('/cuti-izin/{leaveRequest}/setujui', [LeaveApprovalController::class, 'approve'])->name('leave-requests.approve');
         Route::put('/cuti-izin/{leaveRequest}/tolak', [LeaveApprovalController::class, 'reject'])->name('leave-requests.reject');
         Route::get('/pengaturan-shift', [ShiftController::class, 'index'])->name('shifts.index');
+        Route::post('/kategori-tenaga', [EmployeeCategoryController::class, 'store'])->name('employee-categories.store');
+        Route::put('/kategori-tenaga/{category}', [EmployeeCategoryController::class, 'update'])->name('employee-categories.update');
+        Route::delete('/kategori-tenaga/{category}', [EmployeeCategoryController::class, 'destroy'])->name('employee-categories.destroy');
         Route::put('/pengaturan-shift/kelompok-jabatan', [ShiftController::class, 'updateMappings'])->name('shifts.mappings.update');
         Route::post('/pengaturan-shift', [ShiftController::class, 'store'])->name('shifts.store');
         Route::put('/pengaturan-shift', [ShiftController::class, 'update'])->name('shifts.update');

@@ -16,7 +16,7 @@ class ShiftController extends Controller
     public function index()
     {
         $shifts = Shift::with('employeeCategory')->withCount(['users', 'attendances'])->orderBy('employee_category_id')->orderBy('id')->get();
-        $categories = EmployeeCategory::orderBy('name')->get();
+        $categories = EmployeeCategory::withCount(['users', 'shifts'])->orderBy('name')->get();
 
         $mappings = DB::table('jabatan_kelompok')->orderBy('jabatan')->get();
 

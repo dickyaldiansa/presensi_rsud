@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\EmployeeCategory;
 use App\Models\Office;
 use App\Models\Pegawai;
@@ -62,7 +63,12 @@ class EmployeeController extends Controller
 
     public function index(Request $request)
     {
+        $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', Rule::in(['all', 'active', 'inactive', 'pending', 'rejected', 'needs_correction'])],
+        ]);
         $employees = User::where('is_admin', false)->with(['pegawai', 'office', 'shift', 'employeeCategory', 'pendingFacePhotoRequest'])
+            ->when($request->filled('status') && $request->status !== 'all', fn ($query) => $query->where('account_status', $request->status))
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = $request->search;
                 $query->where(fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('employee_id', 'like', "%{$search}%")->orWhere('department', 'like', "%{$search}%"));
@@ -124,6 +130,62 @@ class EmployeeController extends Controller
         });
 
         return redirect()->route('admin.employees.index')->with('success', 'Data pegawai berhasil diperbarui.');
+    }
+
+    public function updateStatus(Request $request, User $employee)
+    {
+        abort_if($employee->is_admin, 404);
+        $data = $request->validate(['account_status' => ['required', Rule::in(['active', 'inactive'])]]);
+        DB::transaction(function () use ($employee, $data) {
+            $employee = User::whereKey($employee->id)->lockForUpdate()->firstOrFail();
+            abort_if($employee->is_admin, 404);
+            if (! in_array($employee->account_status, ['active', 'inactive'], true)) {
+                throw ValidationException::withMessages(['account_status' => 'Status ini harus diproses melalui persetujuan pendaftaran atau koreksi data pegawai.']);
+            }
+            if ($employee->account_status === $data['account_status']) {
+                return;
+            }
+            $employee->account_status = $data['account_status'];
+            if ($employee->account_status === 'inactive') {
+                $employee->remember_token = null;
+                DB::table('sessions')->where('user_id', $employee->id)->delete();
+            }
+            $employee->save();
+            AuditLog::record('employees.'.$data['account_status'], $employee,
+                'Akun pegawai '.$employee->name.($employee->account_status === 'inactive' ? ' dinonaktifkan.' : ' diaktifkan kembali.'));
+        });
+
+        return back()->with('success', $data['account_status'] === 'inactive'
+            ? 'Pegawai berhasil dinonaktifkan. Riwayat tetap tersimpan.' : 'Pegawai berhasil diaktifkan kembali.');
+    }
+
+    public function updateOfficial(Request $request, User $employee)
+    {
+        abort_if($employee->is_admin || ! $employee->pegawai_id, 404);
+        $pegawai = $employee->pegawai;
+        abort_unless($pegawai, 404);
+        $data = $request->validateWithBag('official', [
+            'no_reg' => ['nullable', 'string', 'max:255', Rule::unique('pegawai', 'no_reg')->ignore($pegawai->id)],
+            'status_pegawai' => ['nullable', 'string', 'max:255'],
+            'tempat_lahir' => ['nullable', 'string', 'max:255'],
+            'tanggal_lahir' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'pendidikan' => ['nullable', 'string', 'max:255'],
+            'tmt' => ['nullable', 'date_format:Y-m-d'],
+            'alamat' => ['nullable', 'string', 'max:5000'],
+            'no_hp' => ['nullable', 'string', 'max:100'],
+            'contact_email' => ['nullable', 'email', 'max:255'],
+        ], [], ['no_reg' => 'nomor registrasi', 'contact_email' => 'email kontak', 'no_hp' => 'nomor HP']);
+        if (array_key_exists('contact_email', $data)) {
+            $data['email'] = $data['contact_email'];
+        }
+        unset($data['contact_email']);
+        DB::transaction(function () use ($pegawai, $data) {
+            $pegawai->update($data);
+            AuditLog::record('employees.official_data_updated', $pegawai, 'Data sumber resmi pegawai diperbarui oleh admin.');
+        });
+
+        return redirect()->to(route('admin.employees.edit', $employee).'#data-sumber-resmi')
+            ->with('success', 'Data sumber resmi berhasil diperbarui.');
     }
 
     private function ensureShiftMatchesCategory(array $data): void

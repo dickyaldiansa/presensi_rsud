@@ -32,9 +32,12 @@ class AuthController extends Controller
         if (Auth::user()->account_status !== 'active') {
             $status = Auth::user()->account_status;
             Auth::logout();
-            $message = $status === 'pending'
-                ? 'Pendaftaran Anda masih menunggu persetujuan administrator.'
-                : 'Pendaftaran Anda ditolak. Hubungi administrator instansi.';
+            $message = match ($status) {
+                'pending' => 'Pendaftaran Anda masih menunggu persetujuan administrator.',
+                'inactive' => 'Akun Anda telah dinonaktifkan. Hubungi administrator instansi.',
+                'needs_correction' => 'Data akun Anda perlu dikoreksi. Hubungi administrator instansi.',
+                default => 'Pendaftaran Anda ditolak. Hubungi administrator instansi.',
+            };
             throw ValidationException::withMessages(['login' => $message]);
         }
         if (Auth::user()->employment_reviewed_at && ! Auth::user()->hasVerifiedEmail() && config('mail.default') !== 'log') {

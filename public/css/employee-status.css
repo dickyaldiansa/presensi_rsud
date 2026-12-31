@@ -1,0 +1,19 @@
+.rsud-app .employee-status-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 16px; border: 1px solid #e1e9e3; border-radius: 12px; background: #f7faf6; }
+.employee-status-filter label { display: grid; gap: 7px; min-width: 180px; color: #4b6757; font-size: 12px; }
+.employee-status-filter label:first-child { flex: 1; }
+.rsud-app .employee-status-filter input, .rsud-app .employee-status-filter select { width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid #cddcd2; border-radius: 8px; background: #fff; color: #345647; font: inherit; font-size: 13px; }
+.employee-status-filter .btn { min-height: 42px; }
+.employee-filter-reset { padding: 12px 5px; font-size: 12px; color: #4f715e; }
+.employee-status-badge { display: inline-block; padding: 6px 10px; border-radius: 20px; font-size: 11px; line-height: 1.5; background: #edf1ed; color: #687a6c; }
+.employee-status-badge.active { background: #e7f3e7; color: #326747; }
+.employee-status-badge.inactive, .employee-status-badge.rejected { background: #f9eae5; color: #9a4e3d; }
+.employee-status-badge.pending, .employee-status-badge.needs_correction { background: #fcf1db; color: #886629; }
+.employee-row-actions { display: grid; justify-items: start; gap: 10px; padding: 3px 0; }
+.employee-row-actions form { margin: 0; }
+.employee-status-action { padding: 7px 10px; border: 1px solid #ead3cb; border-radius: 7px; background: #fff6f2; color: #a04d39; font: inherit; font-size: 11px; cursor: pointer; }
+.employee-status-action:hover { background: #fce8de; }
+.employee-status-action.activate { border-color: #c9dece; background: #eff7ef; color: #39714d; }
+.employee-status-action.activate:hover { background: #e1f0e2; }
+.employee-status-action:focus-visible, .employee-status-filter select:focus-visible, .employee-status-filter input:focus-visible { outline: 2px solid #499783; outline-offset: 2px; }
+.employee-status-help { margin: 18px 0 0; color: #6c8171; font-size: 12px; line-height: 1.7; }
+@media (max-width: 600px) { .employee-status-filter label { width: 100%; min-width: 0; } .employee-status-filter .btn { flex: 1; } }

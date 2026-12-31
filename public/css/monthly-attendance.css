@@ -26,7 +26,7 @@
 .monthly-stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin: 20px 0 24px; border: 1px solid #e1e9db; border-radius: 13px; overflow: hidden; }
 .monthly-stats > div { padding: 19px 21px; border-right: 1px solid #e7edde; border-bottom: 1px solid #e7edde; }
 .monthly-stats > div:nth-child(3n) { border-right: 0; }
-.monthly-stats > div:nth-child(n+4) { border-bottom: 0; }
+.monthly-stats > div:nth-child(n+7) { border-bottom: 0; }
 .monthly-stats span { display: block; color: #627a57; font-size: 12px; }
 .monthly-stats strong { display: block; margin-top: 10px; font-size: 28px; color: #36593b; font-weight: 500; font-variant-numeric: tabular-nums; }
 .monthly-stats strong small { font-size: 12px; color: #6c805f; font-weight: 400; }
@@ -36,7 +36,7 @@
 .rsud-app .monthly-detail-table .monthly-notes-cell { min-width: 210px; max-width: 360px; white-space: normal; line-height: 1.7; color: #5d7158; }
 .monthly-status { display: inline-block; padding: 5px 9px; border-radius: 6px; color: #637660; background: #f1f4ed; font-size: 11px; }
 .monthly-status.present { background: #eaf4e4; color: #346343; }
-.monthly-status.late { background: #fbf0da; color: #855d22; }
+.monthly-status.late, .monthly-status.early_leave { background: #fbf0da; color: #855d22; }
 .monthly-status.leave, .monthly-status.permission { background: #eaf2f7; color: #375f7a; }
 .monthly-status.future { background: #f3f5f1; color: #687a61; }
 .monthly-section-title { font-size: 15px; color: #4d6944; font-weight: 600; }
@@ -58,7 +58,7 @@
     .monthly-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
     .monthly-stats > div:nth-child(n) { padding: 16px 14px; border-right: 1px solid #e7edde; border-bottom: 1px solid #e7edde; }
     .monthly-stats > div:nth-child(2n) { border-right: 0; }
-    .monthly-stats > div:nth-last-child(-n+2) { border-bottom: 0; }
+    .monthly-stats > div:last-child { border-bottom: 0; }
     .monthly-stats span { font-size: 11px; }
     .monthly-stats strong { font-size: 25px; }
     .monthly-month-list { grid-template-columns: 1fr; }

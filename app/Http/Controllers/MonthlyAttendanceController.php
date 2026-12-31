@@ -101,7 +101,8 @@ class MonthlyAttendanceController extends Controller
         return array_merge([
             [$title], [InstitutionSetting::current()->name], ['Periode: '.$period['label']],
             ['Ringkasan sampai: '.$period['cutoff']->translatedFormat('d F Y')],
-            ['Belum ada data bukan berarti absen. Cuti/izin dihitung per tanggal kalender yang sudah berlangsung; jadwal kerja harian belum tersedia.'], [],
+            ['Belum ada data bukan berarti absen. Cuti/izin dihitung per tanggal kalender yang sudah berlangsung; jadwal kerja harian belum tersedia.'],
+            ['Akumulasi = menit terlambat datang + menit pulang cepat. Pulang cepat dihitung berdasarkan jadwal shift saat ini, termasuk shift lintas hari. Presensi tanpa jam pulang atau tanpa jadwal shift belum dihitung pulang cepat.'], [],
         ], $table);
     }
 }
